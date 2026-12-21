@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>k-skills-test</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --green: #03c75a; --ink: #1e1e23; --sub: #767678; --line: #e3e5e8; --bg: #f5f6f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; }
+    a { color: inherit; text-decoration: none; }
+    a:hover strong { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .top { background: #fff; border-bottom: 1px solid var(--line); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    header { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 38px 16px 20px; }
+    h1 { margin: 0; font-size: 34px; font-weight: 900; color: var(--green); letter-spacing: -.02em; }
+    .search { display: flex; width: 100%; max-width: 580px; border: 2px solid var(--green); border-radius: 30px; overflow: hidden; }
+    .search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 13px 22px; font: inherit; font-size: 17px; }
+    .search:focus-within { box-shadow: 0 0 0 3px #03c75a44; }
+    .search button { border: 0; background: var(--green); color: #003d1c; font: inherit; font-weight: 700; padding: 0 22px; cursor: pointer; }
+    nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+    nav button { border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; padding: 10px 14px; border-bottom: 3px solid transparent; cursor: pointer; }
+    nav button[aria-pressed="true"] { border-bottom-color: var(--green); color: #018a3e; }
+    main.wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; padding-top: 18px; padding-bottom: 30px; }
+    .box { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; }
+    h2 { margin: 0 0 6px; font-size: 16px; }
+    .item { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); align-items: flex-start; }
+    .icon { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--bg); }
+    .item strong { display: block; font-size: 16px; }
+    .item span, .sub { color: var(--sub); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 7px 0; border-top: 1px solid var(--line); }
+    td:last-child { text-align: right; font-weight: 700; white-space: nowrap; padding-left: 10px; }
+    [hidden] { display: none !important; }
+    footer.wrap { padding-bottom: 40px; color: var(--sub); font-size: 12px; }
+    @media (max-width: 760px) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <header>
+      <h1>k-skills-test</h1>
+      <form class="search" id="form" role="search">
+        <input id="q" type="search" placeholder="경매, 카페, 지도 검색" aria-label="페이지 검색">
+        <button type="submit">검색</button>
+      </form>
+    </header>
+    <nav id="tabs" aria-label="분류">
+      <button type="button" data-cat="" aria-pressed="true">전체</button>
+      <button type="button" data-cat="auction" aria-pressed="false">부동산 경매</button>
+      <button type="button" data-cat="cafe" aria-pressed="false">카페 상권</button>
+      <button type="button" data-cat="map" aria-pressed="false">지도</button>
+    </nav>
+  </div>
+
+  <main class="wrap">
+    <div>
+      <p class="box" id="empty" hidden>검색 결과가 없습니다. 다른 단어로 검색해 보세요.</p>
+
+      <section class="box group" data-cat="auction">
+        <h2>부동산 경매</h2>
+        <a class="item" href="auction/auction-all.html"><div class="icon" aria-hidden="true">🏘️</div><div><strong>관악구 12월 경매 전체 지도</strong><span>102건을 매각기일과 용도로 골라 보기</span></div></a>
+        <a class="item" href="auction/auction.html"><div class="icon" aria-hidden="true">📜</div><div><strong>추린 경매 5건, 한지공예 스타일</strong><span>기와집 마커, 로드뷰, 주변 지하철역과 편의점</span></div></a>
+        <a class="item" href="auction/auction-top5.html"><div class="icon" aria-hidden="true">📐</div><div><strong>추린 경매 5건, 청사진 스타일</strong><span>도면처럼 그린 지도와 감정가 대비 치수선</span></div></a>
+        <a class="item" href="auction/auction-top5-basic.html"><div class="icon" aria-hidden="true">📋</div><div><strong>추린 경매 5건, 기본 화면</strong><span>밝은 화면의 지도와 목록</span></div></a>
+      </section>
+
+      <section class="box group" data-cat="cafe">
+        <h2>카페 상권</h2>
+        <a class="item" href="cafe-analysis/index.html"><div class="icon" aria-hidden="true">📊</div><div><strong>카페 상권 비교 대시보드</strong><span>여의도역, 홍대입구역, 강남역의 카페 수와 혼잡도</span></div></a>
+        <a class="item" href="cafe-analysis/cafe.html"><div class="icon" aria-hidden="true">📈</div><div><strong>카페 상권 분석 보고서</strong><span>거리별 분포와 주요 브랜드 매장 수</span></div></a>
+      </section>
+
+      <section class="box group" data-cat="map">
+        <h2>지도</h2>
+        <a class="item" href="kakaomap.html"><div class="icon" aria-hidden="true">☕</div><div><strong>여의도역 카페 5곳</strong><span>지도와 로드뷰에 올린 안내창</span></div></a>
+      </section>
+    </div>
+
+    <aside>
+      <section class="box">
+        <h2>반경 500m 카페 수</h2>
+        <table id="cafeTable"></table>
+        <p class="sub" id="cafeTime"></p>
+      </section>
+      <section class="box">
+        <h2>매각기일별 경매</h2>
+        <table id="auctionTable"></table>
+        <p class="sub" id="auctionTime"></p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="wrap">
+    저장해 둔 조회값을 보여주며 실시간 정보가 아닙니다. 입찰 전에는 <a href="https://www.courtauction.go.kr" target="_blank" rel="noopener"><u>법원경매정보</u></a> 원문을 확인하세요.<br>
+    개인 학습용 사이트이며 네이버, 카카오, 법원과 관련이 없습니다.
+  </footer>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let category = "";
+
+    function filter() {
+      const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let total = 0;
+      document.querySelectorAll(".group").forEach(group => {
+        let shown = 0;
+        group.querySelectorAll(".item").forEach(item => {
+          const text = (group.querySelector("h2").textContent + " " + item.textContent).toLowerCase();
+          item.hidden = !words.every(word => text.includes(word));
+          if (!item.hidden) shown++;
+        });
+        group.hidden = !shown || (category !== "" && group.dataset.cat !== category);
+        if (!group.hidden) total += shown;
+      });
+      $("empty").hidden = total > 0;
+    }
+
+    $("q").addEventListener("input", filter);
+    $("form").addEventListener("submit", e => { e.preventDefault(); filter(); });
+    $("tabs").addEventListener("click", e => {
+      if (!e.target.dataset || e.target.dataset.cat === undefined) return;
+      category = e.target.dataset.cat;
+      [...$("tabs").children].forEach(b => b.setAttribute("aria-pressed", b === e.target));
+      filter();
+    });
+
+    function row(table, name, value) {
+      const tr = $(table).insertRow();
+      tr.insertCell().textContent = name;
+      tr.insertCell().textContent = value;
+    }
+
+    const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+    load("cafe-analysis/data.json").then(data => {
+      data.stations.forEach(s => row("cafeTable", s.name, s.total + "곳"));
+      $("cafeTime").textContent = new Date(data.queriedAt).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) + " 조회";
+    }).catch(() => $("cafeTime").textContent = "카페 데이터를 불러오지 못했습니다.");
+
+    load("auction/auction-all.json").then(data => {
+      const counts = {};
+      data.items.forEach(x => counts[x.saleDate] = (counts[x.saleDate] || 0) + 1);
+      Object.keys(counts).sort().forEach(date => row("auctionTable", date, counts[date] + "건"));
+      $("auctionTime").textContent = "관악구, " + data.generatedAt + " 조회";
+    }).catch(() => $("auctionTime").textContent = "경매 데이터를 불러오지 못했습니다.");
+  </script>
+</body>
+</html>

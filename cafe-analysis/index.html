@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카페 상권 비교 대시보드</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f5f7; color: #17191c; font: 14px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-variant-numeric: tabular-nums; }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font-size: 24px; margin: 0 0 16px; }
+    h2 { font-size: 16px; margin: 0 0 4px; }
+    .grid { display: grid; gap: 14px; margin-bottom: 14px; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .charts { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .panel { background: #fff; border: 1px solid #e0e3e7; border-radius: 8px; padding: 16px 18px; min-width: 0; }
+    section.panel { margin-bottom: 14px; }
+    .charts .panel { margin: 0; }
+    .card { border-top: 4px solid var(--c); }
+    .card b { display: block; font-size: 36px; line-height: 1.25; }
+    .level { font-weight: 700; margin-top: 8px; }
+    .sub { color: #5c6168; font-size: 12px; margin: 0 0 8px; }
+    .bar { display: grid; grid-template-columns: 80px 1fr 56px; align-items: center; gap: 8px; margin-top: 10px; }
+    .bar i { display: block; height: 22px; border-radius: 0 4px 4px 0; background: var(--c); }
+    .bar span:last-child { text-align: right; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    button { font: inherit; background: #fff; border: 1px solid #cfd3d8; border-radius: 4px; padding: 5px 14px; cursor: pointer; }
+    button[aria-pressed="true"] { background: #17191c; border-color: #17191c; color: #fff; }
+    :focus-visible { outline: 2px solid #17191c; outline-offset: 2px; }
+    #map { width: 100%; height: 560px; background: #e9ebee; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e3e5e8; text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    #error { color: #b00020; font-weight: 700; }
+    #error:empty { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>여의도역, 홍대입구역, 강남역 카페 상권</h1>
+  <p id="error" role="alert"></p>
+
+  <div class="grid cards" id="cards"></div>
+
+  <div class="grid charts">
+    <section class="panel">
+      <h2>반경 500m 카페 수</h2>
+      <p class="sub">막대가 길수록 카페가 많습니다.</p>
+      <div id="countChart"></div>
+    </section>
+    <section class="panel">
+      <h2>역에서 45번째 카페까지의 거리</h2>
+      <p class="sub">막대가 짧을수록 역 가까이에 카페가 몰려 있습니다.</p>
+      <div id="distanceChart"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>지도</h2>
+    <p class="sub">역에서 가까운 카페 45곳과 반경 500m 원입니다. 마커를 누르면 상호와 거리가 보입니다.</p>
+    <div class="tabs" id="tabs"></div>
+    <div id="map"></div>
+  </section>
+
+  <section class="panel">
+    <h2>비교표</h2>
+    <div class="scroll"><table id="table"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>데이터 출처와 조회 시각</h2>
+    <div class="sub" id="sources"></div>
+  </section>
+</main>
+
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5675f8f4dffbfd2b726b7b6393fd2b78&autoload=false"></script>
+<script>
+  const COLORS = ["#2a78d6", "#eb6834", "#4a3aa7"];
+  const $ = id => document.getElementById(id);
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const farthest = station => station.cafes[station.cafes.length - 1].distance;
+
+  function drawBars(id, stations, value, unit) {
+    const max = Math.max(...stations.map(value));
+    stations.forEach((s, i) => {
+      const row = el("div", undefined, "bar");
+      const track = el("span");
+      const fill = el("i");
+      fill.style.setProperty("--c", COLORS[i]);
+      fill.style.width = value(s) / max * 100 + "%";
+      track.appendChild(fill);
+      row.append(el("span", s.name), track, el("span", value(s) + unit));
+      $(id).appendChild(row);
+    });
+  }
+
+  function initMap(stations) {
+    const position = p => new kakao.maps.LatLng(p.lat, p.lng);
+    const map = new kakao.maps.Map($("map"), { center: position(stations[0]), level: 4 });
+    map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+    const circle = new kakao.maps.Circle({ radius: 500, strokeWeight: 2, fillOpacity: 0.07 });
+    const info = new kakao.maps.InfoWindow({ removable: true });
+    let markers = [];
+    let current = 0;
+
+    function show(index) {
+      current = index;
+      const station = stations[index];
+      [...$("tabs").children].forEach((b, i) => b.setAttribute("aria-pressed", i === index));
+      markers.forEach(m => m.setMap(null));
+      info.close();
+      circle.setPosition(position(station));
+      circle.setOptions({ strokeColor: COLORS[index], fillColor: COLORS[index] });
+      circle.setMap(map);
+      const dot = "<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><circle cx='7' cy='7' r='5.5' fill='" + COLORS[index] + "' stroke='#fff' stroke-width='2'/></svg>";
+      const image = new kakao.maps.MarkerImage("data:image/svg+xml," + encodeURIComponent(dot),
+        new kakao.maps.Size(14, 14), { offset: new kakao.maps.Point(7, 7) });
+      markers = station.cafes.map(cafe => {
+        const marker = new kakao.maps.Marker({ map, position: position(cafe), title: cafe.name, image });
+        kakao.maps.event.addListener(marker, "click", () => {
+          const label = el("div", cafe.name + " (" + cafe.distance + "m)");
+          label.style.cssText = "padding:6px 10px;white-space:nowrap;font-size:13px";
+          info.setContent(label);
+          info.open(map, marker);
+        });
+        return marker;
+      });
+      // 지도 폭이 넓으면 500m 원이 크게 보이는 배율 사용
+      map.setLevel($("map").clientWidth >= 540 ? 4 : 5);
+      map.setCenter(position(station));
+    }
+
+    stations.forEach((station, i) => {
+      const button = el("button", station.name);
+      button.type = "button";
+      button.addEventListener("click", () => show(i));
+      $("tabs").appendChild(button);
+    });
+    addEventListener("resize", () => { map.relayout(); show(current); });
+    show(0);
+  }
+
+  fetch("data.json")
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(({ queriedAt, stations }) => {
+      stations.forEach((s, i) => {
+        const card = el("div", undefined, "panel card");
+        card.style.setProperty("--c", COLORS[i]);
+        const c = s.congestion;
+        card.append(
+          el("h2", s.name),
+          el("div", "반경 500m 카페", "sub"),
+          el("b", s.total + "곳"),
+          el("div", "혼잡도: " + c.level, "level"),
+          el("div", "추정 인구 " + c.min.toLocaleString() + "~" + c.max.toLocaleString() + "명"),
+          el("div", "인구 측정 범위: " + c.area + (c.area === "여의도" ? " 일대 전체" : ""), "sub")
+        );
+        $("cards").appendChild(card);
+      });
+
+      drawBars("countChart", stations, s => s.total, "곳");
+      drawBars("distanceChart", stations, farthest, "m");
+
+      const rows = [
+        ["항목", ...stations.map(s => s.name)],
+        ["반경 500m 카페 수", ...stations.map(s => s.total + "곳")],
+        ["45번째 카페까지 거리", ...stations.map(s => farthest(s) + "m")],
+        ["혼잡도", ...stations.map(s => s.congestion.level)],
+        ["추정 인구", ...stations.map(s => s.congestion.min.toLocaleString() + "~" + s.congestion.max.toLocaleString() + "명")],
+        ["인구 측정 범위", ...stations.map(s => s.congestion.area)],
+        ["거리 기준점", ...stations.map(s => s.line + " 역 좌표")]
+      ];
+      rows.forEach((row, i) => {
+        const tr = $("table").insertRow();
+        row.forEach(v => tr.appendChild(el(i ? "td" : "th", v)));
+      });
+
+      [
+        "카페: Kakao Local 카테고리 검색(CE7, 카페), k-skill-proxy 경유. 조회 시각 " + new Date(queriedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }),
+        "혼잡도와 추정 인구: 서울 실시간 도시데이터(통신 신호 기반 추정). 기준 시각 " + stations.map(s => s.name + " " + s.congestion.asOf).join(", "),
+        "여의도는 역 주변이 아닌 일대 전체의 값이라 추정 인구를 다른 두 역과 직접 비교할 수 없습니다.",
+        "저장한 조회값을 보여주며, 페이지를 열 때 다시 조회하지 않습니다."
+      ].forEach(line => $("sources").appendChild(el("div", line)));
+
+      if (!window.kakao) {
+        $("error").textContent = "지도를 불러오지 못했습니다. Kakao Developers의 도메인 등록(" + location.origin + ")과 JavaScript 키를 확인하세요.";
+        return;
+      }
+      kakao.maps.load(() => initMap(stations));
+    })
+    .catch(error => $("error").textContent = "data.json을 읽지 못했습니다 (" + error.message + "). node serve.js 실행 후 http://localhost:5500 으로 접속하세요.");
+</script>
+</body>
+</html>

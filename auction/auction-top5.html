@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관악구 12월 경매 지도</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@300;400;700&display=swap">
+  <style>
+    :root { --blue: #0d3b78; --line: #dbe9ff; --faint: #dbe9ff55; --pale: #a9c6f0; --white: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; word-break: keep-all; overflow-wrap: anywhere; padding: clamp(8px, 2vw, 22px); color: var(--line); font: 14px/1.65 "Gothic A1", "Malgun Gothic", sans-serif; font-variant-numeric: tabular-nums;
+      background-color: var(--blue);
+      background-image: linear-gradient(#ffffff17 1px, transparent 1px), linear-gradient(90deg, #ffffff17 1px, transparent 1px), linear-gradient(#ffffff0b 1px, transparent 1px), linear-gradient(90deg, #ffffff0b 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px; }
+    .sheet { border: 2px solid var(--line); outline: 1px solid var(--faint); outline-offset: 4px; padding: clamp(10px, 2vw, 20px); }
+    /* 도면 표제란 */
+    .titleblock { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); border: 1px solid var(--line); background: var(--blue); }
+    .titleblock > * { padding: 14px 18px; }
+    .titleblock > div { border-left: 1px solid var(--line); }
+    h1 { margin: 0; align-self: center; font-size: clamp(22px, 3vw, 32px); font-weight: 300; line-height: 1.35; letter-spacing: .02em; }
+    .note { margin: 0; max-width: 80ch; color: var(--pale); }
+    a { color: var(--white); text-underline-offset: 3px; }
+    #error { color: var(--white); font-weight: 700; }
+    #error:empty { display: none; }
+    .layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; margin-top: 18px; }
+    #list { flex: 1 1 310px; max-width: 100%; border-top: 1px solid var(--line); }
+    .views { flex: 3 1 440px; min-width: 0; }
+    .card { display: block; width: 100%; text-align: left; font: inherit; color: var(--pale); background: var(--blue); border: 1px solid var(--line); border-top: 0; padding: 14px 16px; cursor: pointer; }
+    .card.on { background: var(--line); color: var(--blue); }
+    .card div:nth-child(2) { color: var(--white); font-weight: 700; }
+    .price { color: var(--white); font-size: 19px; font-weight: 700; margin-top: 4px; }
+    .card.on div:nth-child(2), .card.on .price { color: var(--blue); }
+    /* 치수선: 감정가 전체 길이 중 최저가가 차지하는 비율 */
+    .dim { position: relative; height: 16px; margin: 2px 0 6px; border-left: 1px solid currentColor; border-right: 1px solid currentColor; }
+    .dim::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; border-top: 1px dashed currentColor; opacity: .6; }
+    .dim i { position: absolute; left: 0; top: 4px; height: 9px; border-right: 2px solid currentColor; background: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 5px); border-bottom: 1px solid currentColor; border-top: 1px solid currentColor; }
+    button:focus-visible, a:focus-visible { outline: 2px dashed var(--white); outline-offset: 3px; }
+    .card:focus-visible { outline-offset: -5px; }
+    .card.on:focus-visible { outline-color: var(--blue); }
+
+    .frame { border: 1px solid var(--line); padding: 6px; background: var(--blue); }
+    .frame + .frame { margin-top: 18px; }
+    #map { width: 100%; height: 500px; background: var(--blue) !important; }
+    #map img[src*="mts.kakaocdn.net"] { filter: url(#cyanotype); }
+    #roadview { width: 100%; height: 300px; display: grid; place-items: center; text-align: center; color: var(--pale); }
+    #detail { margin-top: 18px; border: 1px solid var(--line); background: var(--blue); padding: 16px 18px; }
+    #detail h2 { margin: 0 0 4px; font-size: 17px; color: var(--white); }
+    #detail h3 { margin: 16px 0 2px; font-size: 14px; color: var(--white); border-bottom: 1px dashed var(--faint); }
+    #detail ul { margin: 6px 0 0; padding-left: 18px; }
+
+    .pin { display: block; width: 46px; height: 50px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; transition: transform .2s; filter: drop-shadow(0 2px 3px #04183a); }
+    .pin svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .pin .body { fill: var(--blue); stroke: var(--white); stroke-width: 2; stroke-linejoin: miter; }
+    .pin .detailline { fill: none; stroke: var(--white); stroke-width: 1; }
+    .pin text { fill: var(--white); font: 700 13px "Gothic A1", sans-serif; }
+    .pin:hover { transform: scale(1.12); }
+    .pin.on { transform: scale(1.4); }
+    .pin.on .body { fill: var(--white); }
+    .pin.on .detailline { stroke: var(--blue); }
+    .pin.on text { fill: var(--blue); }
+
+    .overlay_info { width: 240px; white-space: normal; background: var(--blue); color: var(--line); border: 1px solid var(--white); font-size: 13px; }
+    .overlay_info a { display: block; padding: 8px 12px; background: var(--line); color: var(--blue); text-decoration: none; font-weight: 700; }
+    .overlay_info div { padding: 8px 12px; }
+    @media (max-width: 700px) { .titleblock { grid-template-columns: 1fr; } .titleblock > div { border-left: 0; border-top: 1px solid var(--line); } }
+    @media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="cyanotype" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values=".21 .72 .07 0 0 .21 .72 .07 0 0 .21 .72 .07 0 0 0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues=".92 .88 .80 .66 .44 .26 .05"/>
+        <feFuncG type="table" tableValues=".95 .92 .86 .76 .58 .43 .23"/>
+        <feFuncB type="table" tableValues="1 1 .97 .92 .78 .67 .47"/>
+      </feComponentTransfer>
+    </filter>
+  </svg>
+  <div class="sheet">
+  <header class="titleblock">
+    <h1>관악구 2026년 12월 경매 5건</h1>
+  <div>
+  <p class="note" id="info"></p>
+  <p class="note">참고용입니다. 매각기일과 가격은 정정·취하·연기될 수 있으니 입찰 전 <a href="https://www.courtauction.go.kr" target="_blank" rel="noopener">법원경매정보</a> 원문을 확인하세요.</p>
+  <p id="error"></p>
+  </div>
+  </header>
+  <div class="layout">
+    <div id="list"></div>
+    <div class="views">
+      <div class="frame"><div id="map"></div></div>
+      <div class="frame"><div id="roadview">왼쪽 물건이나 지도 마커를 누르면 로드뷰가 표시됩니다.</div></div>
+      <div id="detail"></div>
+    </div>
+  </div>
+
+  </div>
+
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5675f8f4dffbfd2b726b7b6393fd2b78&autoload=false"></script>
+  <script>
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function won(value) {
+      const eok = Math.floor(value / 100000000);
+      const man = Math.floor((value % 100000000) / 10000);
+      return (eok ? eok + "억 " : "") + (man ? man.toLocaleString() + "만 " : "") + "원";
+    }
+
+    function ratio(item) {
+      return (item.minimumSalePrice / item.appraisedPrice * 100).toFixed(1) + "%";
+    }
+
+    function link(href, text) {
+      const a = el("a", text);
+      if (/^https?:\/\//.test(href)) a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      return a;
+    }
+
+    function renderDetail(item) {
+      const box = document.getElementById("detail");
+      box.textContent = "";
+      box.appendChild(el("h2", item.address + " 주변 500m"));
+      box.appendChild(link(item.kakaoMapLink, "카카오맵에서 열기"));
+      Object.values(item.nearby500m).forEach(group => {
+        box.appendChild(el("h3", group.label + " " + group.totalCount + "곳" + (group.totalCount > group.items.length ? " (가까운 " + group.items.length + "곳)" : "")));
+        const ul = el("ul");
+        group.items.forEach(place => {
+          const li = el("li");
+          li.append(link(place.url, place.name), " · " + place.distance_m + "m");
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      });
+    }
+
+    function dimension(item) {
+      const line = el("div", undefined, "dim");
+      const part = el("i");
+      part.style.width = Math.min(item.minimumSalePrice / item.appraisedPrice * 100, 100) + "%";
+      line.appendChild(part);
+      return line;
+    }
+
+    // 집 입면도 마커
+    function house(number) {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 46 50");
+      const shape = (className, d) => {
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("class", className);
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+      };
+      shape("body", "M23 3 L33 12 V7 H38 V17 L44 22 H39 V47 H7 V22 H2 Z");
+      shape("detailline", "M7 22 H39 M17 47 V28 H29 V47 M2 50 H44 M2 48 V52 M44 48 V52");
+      const text = document.createElementNS(NS, "text");
+      text.setAttribute("x", "23");
+      text.setAttribute("y", "42");
+      text.setAttribute("text-anchor", "middle");
+      text.textContent = number;
+      svg.appendChild(text);
+      return svg;
+    }
+
+    let select = () => {};
+
+    function renderList(items) {
+      items.forEach((item, i) => {
+        const card = el("button", undefined, "card");
+        card.append(
+          el("div", (i + 1) + ". " + item.usage),
+          el("div", item.address),
+          el("div", "최저 " + won(item.minimumSalePrice) + " (" + ratio(item) + ")", "price"),
+          dimension(item),
+          el("div", "감정 " + won(item.appraisedPrice)),
+          el("div", "매각기일 " + item.saleDate + " " + item.saleTime),
+          el("div", item.caseNumber + " · " + item.court + " " + item.courtDept)
+        );
+        card.addEventListener("click", () => select(i));
+        document.getElementById("list").appendChild(card);
+      });
+    }
+
+    function initMap(items) {
+      const position = item => new kakao.maps.LatLng(item.latitude, item.longitude);
+      const bounds = new kakao.maps.LatLngBounds();
+      items.forEach(item => bounds.extend(position(item)));
+
+      const map = new kakao.maps.Map(document.getElementById("map"), { center: position(items[0]), level: 6 });
+      map.setBounds(bounds);
+
+      const pins = items.map((item, i) => {
+        const pin = el("button", undefined, "pin");
+        pin.type = "button";
+        pin.title = (i + 1) + ". " + item.address;
+        pin.setAttribute("aria-label", pin.title + ", 최저 " + won(item.minimumSalePrice));
+        pin.appendChild(house(i + 1));
+        pin.addEventListener("click", () => select(i));
+        return new kakao.maps.CustomOverlay({ map, position: position(item), content: pin, clickable: true, yAnchor: 1 });
+      });
+
+      const circle = new kakao.maps.Circle({
+        radius: 500, strokeWeight: 2, strokeColor: "#ffffff", strokeStyle: "longdash",
+        fillColor: "#ffffff", fillOpacity: 0.08
+      });
+      const rvClient = new kakao.maps.RoadviewClient();
+      const rvContainer = document.getElementById("roadview");
+      let selected = -1;
+
+      function overlayContent(item) {
+        const box = el("div", undefined, "overlay_info");
+        box.append(link(item.kakaoMapLink, item.caseNumber), el("div", item.usage + " · 최저 " + won(item.minimumSalePrice)));
+        return box;
+      }
+
+      return i => {
+        selected = i;
+        const item = items[i];
+        pins.forEach((p, n) => p.setZIndex(n === i ? 10 : 1));
+        document.querySelectorAll(".pin").forEach(p => p.classList.toggle("on", p.title.startsWith((i + 1) + ". ")));
+        circle.setPosition(position(item));
+        circle.setMap(map);
+        map.setLevel(5);
+        map.panTo(position(item));
+
+        rvClient.getNearestPanoId(position(item), 50, panoId => {
+          if (selected !== i) return;
+          rvContainer.textContent = "";
+          if (panoId === null) {
+            rvContainer.textContent = "이 위치 50m 안에는 로드뷰가 없습니다.";
+            return;
+          }
+          const rv = new kakao.maps.Roadview(rvContainer);
+          kakao.maps.event.addListener(rv, "init", () => {
+            const overlay = new kakao.maps.CustomOverlay({
+              position: position(item), content: overlayContent(item), xAnchor: 0.5, yAnchor: 0.5
+            });
+            overlay.setMap(rv);
+            rv.setViewpoint(rv.getProjection().viewpointFromCoords(overlay.getPosition(), overlay.getAltitude()));
+          });
+          rv.setPanoId(panoId, position(item));
+        });
+      };
+    }
+
+    fetch("auction-data.json", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(data => {
+        const items = data.items;
+        document.getElementById("info").textContent =
+          "자료 생성일 " + data.generatedAt + " · " + data.selection;
+        renderList(items);
+
+        const mark = i => {
+          [...document.getElementById("list").children].forEach((c, n) => c.classList.toggle("on", n === i));
+          renderDetail(items[i]);
+        };
+        select = mark;
+        mark(0);
+
+        if (!window.kakao) {
+          document.getElementById("error").textContent =
+            "지도를 불러오지 못했습니다. Kakao Developers에 " + location.origin + " 도메인 등록, 카카오맵 사용 설정, JavaScript 키를 확인하세요.";
+          return;
+        }
+        kakao.maps.load(() => {
+          const show = initMap(items);
+          select = i => { mark(i); show(i); };
+        });
+      })
+      .catch(error => {
+        document.getElementById("error").textContent =
+          "auction-data.json을 읽지 못했습니다 (" + error.message + "). 파일을 직접 열지 말고 http://localhost:5500/auction.html 로 접속하세요.";
+      });
+  </script>
+</body>
+</html>

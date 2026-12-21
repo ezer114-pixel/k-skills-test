@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관악구 12월 경매 지도</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; font-family: "Malgun Gothic", sans-serif; font-size: 14px; color: #222; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .note { color: #666; margin: 0 0 10px; line-height: 1.6; }
+    #error { color: #c00; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    select { font: inherit; padding: 5px; }
+    .layout { display: flex; flex-wrap: wrap; gap: 12px; }
+    #list { flex: 1 1 320px; max-width: 100%; height: 780px; overflow-y: auto; }
+    .views { flex: 3 1 420px; min-width: 0; }
+    #map { width: 100%; height: 480px; background: #eee; }
+    #roadview { width: 100%; height: 292px; background: #eee; margin-top: 8px; }
+    .card { display: block; width: 100%; text-align: left; font: inherit; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
+    .card.on { border: 2px solid #d95050; }
+    .price { color: #d95050; font-weight: bold; }
+    .remarks { color: #8a5a00; font-size: 12px; margin-top: 4px; white-space: pre-line; }
+    .pin { min-width: 26px; height: 26px; padding: 0 6px; line-height: 22px; text-align: center; background: #3467d6; color: #fff; border: 2px solid #fff; border-radius: 13px; font-weight: bold; font-size: 12px; box-shadow: 0 1px 4px #0005; cursor: pointer; }
+    .pin.on { background: #d95050; }
+  </style>
+</head>
+<body>
+  <h1>관악구 2026년 12월 경매 지도</h1>
+  <p class="note" id="info"></p>
+  <p class="note">파란 원의 숫자는 같은 위치의 물건 수입니다. 참고용이며 정정·취하·연기될 수 있으니 입찰 전 <a href="https://www.courtauction.go.kr" target="_blank" rel="noopener">법원경매정보</a> 원문을 확인하세요.</p>
+  <p id="error"></p>
+  <div class="filters">
+    <select id="date" aria-label="매각기일"></select>
+    <select id="usage" aria-label="용도"></select>
+    <select id="sort" aria-label="정렬">
+      <option value="ratio">감정가 대비 낮은 순</option>
+      <option value="price">최저가 낮은 순</option>
+    </select>
+    <span id="count"></span>
+  </div>
+  <div class="layout">
+    <div id="list"></div>
+    <div class="views">
+      <div id="map"></div>
+      <div id="roadview">물건이나 지도의 원을 누르면 로드뷰가 표시됩니다.</div>
+    </div>
+  </div>
+
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5675f8f4dffbfd2b726b7b6393fd2b78&autoload=false"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function won(value) {
+      const eok = Math.floor(value / 100000000);
+      const man = Math.floor((value % 100000000) / 10000);
+      return (eok ? eok + "억 " : "") + (man ? man.toLocaleString() + "만 " : "") + "원";
+    }
+
+    const ratio = item => item.minimumSalePrice / item.appraisedPrice;
+    const spot = item => item.latitude + "," + item.longitude;
+
+    let items = [];
+    let shown = [];
+    let selected = null;
+    let map = null;
+    let pins = new Map();
+    let rvClient = null;
+
+    function select(item, fromMap) {
+      selected = item;
+      [...$("list").children].forEach((card, i) => card.classList.toggle("on", spot(shown[i]) === spot(item)));
+      const card = $("list").children[shown.indexOf(item)];
+      if (card && fromMap) $("list").scrollTop = card.offsetTop - $("list").offsetTop;
+      if (!map) return;
+
+      pins.forEach((pin, key) => {
+        pin.node.classList.toggle("on", key === spot(item));
+        pin.overlay.setZIndex(key === spot(item) ? 10 : 1);
+      });
+      const position = new kakao.maps.LatLng(item.latitude, item.longitude);
+      if (map.getLevel() > 4) map.setLevel(4);
+      map.panTo(position);
+
+      rvClient.getNearestPanoId(position, 50, panoId => {
+        if (selected !== item) return;
+        $("roadview").textContent = "";
+        if (panoId === null) {
+          $("roadview").textContent = "이 위치 50m 안에는 로드뷰가 없습니다.";
+          return;
+        }
+        new kakao.maps.Roadview($("roadview")).setPanoId(panoId, position);
+      });
+    }
+
+    function drawPins() {
+      if (!map) return;
+      pins.forEach(pin => pin.overlay.setMap(null));
+      pins = new Map();
+      const groups = new Map();
+      shown.forEach(item => {
+        if (!groups.has(spot(item))) groups.set(spot(item), []);
+        groups.get(spot(item)).push(item);
+      });
+      const bounds = new kakao.maps.LatLngBounds();
+      groups.forEach((group, key) => {
+        const position = new kakao.maps.LatLng(group[0].latitude, group[0].longitude);
+        const node = el("div", String(group.length), "pin");
+        node.title = group[0].address;
+        node.addEventListener("click", () => select(group[0], true));
+        pins.set(key, { node, overlay: new kakao.maps.CustomOverlay({ map, position, content: node, clickable: true }) });
+        bounds.extend(position);
+      });
+      if (groups.size) map.setBounds(bounds);
+    }
+
+    function render() {
+      const date = $("date").value;
+      const usage = $("usage").value;
+      const key = $("sort").value === "price" ? item => item.minimumSalePrice : ratio;
+      shown = items
+        .filter(item => (!date || item.saleDate === date) && (!usage || item.usage === usage))
+        .sort((a, b) => key(a) - key(b));
+      $("count").textContent = shown.length + "건";
+      $("list").textContent = "";
+      shown.forEach(item => {
+        const card = el("button", undefined, "card");
+        card.append(
+          el("div", item.usage),
+          el("div", item.address),
+          el("div", "최저 " + won(item.minimumSalePrice) + " (" + (ratio(item) * 100).toFixed(1) + "%)", "price"),
+          el("div", "감정 " + won(item.appraisedPrice)),
+          el("div", "매각기일 " + item.saleDate),
+          el("div", item.caseNumber + " (물건 " + item.itemSeq + ") · " + item.courtDept)
+        );
+        if (item.remarks) card.appendChild(el("div", "비고: " + item.remarks, "remarks"));
+        card.addEventListener("click", () => select(item));
+        $("list").appendChild(card);
+      });
+      drawPins();
+    }
+
+    function options(id, label, key) {
+      $(id).appendChild(new Option(label, ""));
+      [...new Set(items.map(item => item[key]))].sort().forEach(value => $(id).appendChild(new Option(value, value)));
+    }
+
+    fetch("auction-all.json", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(data => {
+        items = data.items;
+        $("info").textContent = data.court + " 매각공고 " + data.generatedAt + " 조회 · 관악구 부동산 " + data.count + "건";
+        options("date", "전체 매각기일", "saleDate");
+        options("usage", "전체 용도", "usage");
+        ["date", "usage", "sort"].forEach(id => $(id).addEventListener("change", render));
+        render();
+
+        if (!window.kakao) {
+          $("error").textContent =
+            "지도를 불러오지 못했습니다. Kakao Developers에 " + location.origin + " 도메인 등록, 카카오맵 사용 설정, JavaScript 키를 확인하세요.";
+          return;
+        }
+        kakao.maps.load(() => {
+          map = new kakao.maps.Map($("map"), { center: new kakao.maps.LatLng(items[0].latitude, items[0].longitude), level: 6 });
+          map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+          rvClient = new kakao.maps.RoadviewClient();
+          drawPins();
+        });
+      })
+      .catch(error => {
+        $("error").textContent =
+          "auction-all.json을 읽지 못했습니다 (" + error.message + "). http://localhost:5500/auction.html 로 접속하세요.";
+      });
+  </script>
+</body>
+</html>

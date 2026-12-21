@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>여의도역 주변 카페 5곳</title>
+  <style>
+    body { margin: 0; padding: 16px; font-family: "Malgun Gothic", sans-serif; }
+    h1 { font-size: 20px; }
+    #map, #roadview { width: 100%; height: 330px; background: #eee; }
+    #tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    #tabs button { padding: 6px 10px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer; }
+    #tabs button.on { background: #d95050; border-color: #d95050; color: #fff; }
+    .overlay_info { position: relative; width: 250px; background: #fff; border: 1px solid #ccc; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px #0003; font-size: 13px; }
+    .overlay_info a { display: block; padding: 12px 14px; background: #d95050; color: #fff; text-decoration: none; font-weight: bold; }
+    .overlay_info a::after { content: "\203A"; float: right; }
+    .overlay_info .desc { padding: 12px 14px; line-height: 1.6; }
+    #error { color: #c00; }
+    .wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #fff7cc; }
+  </style>
+</head>
+<body>
+  <h1>여의도역 반경 500m 카페 5곳 · 지도와 로드뷰</h1>
+  <p>2026-12-21 14:39 Kakao Local 조회값 · 거리는 여의도역 5호선 좌표 기준</p>
+  <p id="error"></p>
+  <div id="tabs"></div>
+  <div id="map"></div>
+  <div id="roadview"></div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>#</th><th>상호명</th><th>주소</th><th>거리</th><th>위도</th><th>경도</th><th>카카오맵</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=34ef4ac57ecd8192759495390695407b&autoload=false"></script>
+  <script>
+    const station = { lat: "37.5217753947299", lng: "126.924397990207" };
+    const cafes = [
+      { name: "공차 여의도역사점", addr: "서울 영등포구 여의나루로 지하 40", dist: 10, lat: "37.52184212098548", lng: "126.92447937111825", id: "23727278" },
+      { name: "디저트스토리", addr: "서울 영등포구 여의나루로 지하 40", dist: 10, lat: "37.5218421245952", lng: "126.924485027243", id: "310590955" },
+      { name: "브루다커피 여의도역점", addr: "서울 영등포구 여의나루로 42", dist: 40, lat: "37.52171711549266", lng: "126.92484601358028", id: "1993673492" },
+      { name: "빽다방 여의도역점", addr: "서울 영등포구 여의나루로 42", dist: 50, lat: "37.521454892215026", lng: "126.9247965029293", id: "374498418" },
+      { name: "사과당 여의도점", addr: "서울 영등포구 여의나루로 42", dist: 59, lat: "37.5214730129824", lng: "126.924954855539", id: "323196729" }
+    ];
+
+    let focusCafe = () => {};
+
+    cafes.forEach((cafe, i) => {
+      const tr = document.createElement("tr");
+      [i + 1, cafe.name, cafe.addr, cafe.dist + "m", cafe.lat, cafe.lng].forEach(value => {
+        tr.insertCell().textContent = value;
+      });
+      const link = document.createElement("a");
+      link.href = "http://place.map.kakao.com/" + cafe.id;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "보기";
+      tr.insertCell().appendChild(link);
+      tr.addEventListener("click", () => focusCafe(i));
+      document.getElementById("rows").appendChild(tr);
+    });
+
+    cafes.forEach((cafe, i) => {
+      const button = document.createElement("button");
+      button.textContent = (i + 1) + ". " + cafe.name;
+      button.addEventListener("click", () => focusCafe(i));
+      document.getElementById("tabs").appendChild(button);
+    });
+
+    // 지도와 로드뷰에 각각 올릴 커스텀 오버레이 내용
+    function overlayContent(cafe) {
+      const box = document.createElement("div");
+      box.className = "overlay_info";
+      const link = document.createElement("a");
+      link.href = "https://place.map.kakao.com/" + cafe.id;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = cafe.name;
+      const desc = document.createElement("div");
+      desc.className = "desc";
+      desc.textContent = cafe.addr + " · " + cafe.dist + "m";
+      box.append(link, desc);
+      return box;
+    }
+
+    if (!window.kakao) {
+      document.getElementById("error").textContent =
+        "지도를 불러오지 못했습니다. Kakao Developers에 " + location.origin + " 도메인 등록, 카카오맵 사용 설정, JavaScript 키 여부를 확인하세요.";
+    } else {
+      kakao.maps.load(() => {
+        const first = new kakao.maps.LatLng(cafes[0].lat, cafes[0].lng);
+        const map = new kakao.maps.Map(document.getElementById("map"), { center: first, level: 2 });
+        const rvContainer = document.getElementById("roadview");
+        const rvClient = new kakao.maps.RoadviewClient();
+        let mapOverlay = null;
+        let selected = 0;
+
+        cafes.forEach((cafe, i) => {
+          const marker = new kakao.maps.Marker({
+            map, position: new kakao.maps.LatLng(cafe.lat, cafe.lng), title: cafe.name
+          });
+          kakao.maps.event.addListener(marker, "click", () => focusCafe(i));
+        });
+
+        focusCafe = i => {
+          selected = i;
+          const position = new kakao.maps.LatLng(cafes[i].lat, cafes[i].lng);
+          [...document.getElementById("tabs").children].forEach((b, n) => b.classList.toggle("on", n === i));
+
+          if (mapOverlay) mapOverlay.setMap(null);
+          mapOverlay = new kakao.maps.CustomOverlay({
+            position, content: overlayContent(cafes[i]), xAnchor: 0.5, yAnchor: 1.3
+          });
+          mapOverlay.setMap(map);
+          map.setCenter(position);
+
+          rvClient.getNearestPanoId(position, 50, panoId => {
+            if (selected !== i) return;
+            rvContainer.textContent = "";
+            if (panoId === null) {
+              rvContainer.textContent = "이 위치 50m 안에는 로드뷰가 없습니다.";
+              return;
+            }
+            const rv = new kakao.maps.Roadview(rvContainer);
+            kakao.maps.event.addListener(rv, "init", () => {
+              const rvOverlay = new kakao.maps.CustomOverlay({
+                position, content: overlayContent(cafes[i]), xAnchor: 0.5, yAnchor: 0.5
+              });
+              rvOverlay.setMap(rv);
+              // 오버레이가 로드뷰 중앙에 오도록 시점 변경
+              const projection = rv.getProjection();
+              rv.setViewpoint(projection.viewpointFromCoords(rvOverlay.getPosition(), rvOverlay.getAltitude()));
+            });
+            rv.setPanoId(panoId, position);
+          });
+        };
+
+        focusCafe(0);
+      });
+    }
+  </script>
+</body>
+</html>

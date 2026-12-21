@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관악구 12월 경매 지도</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+  <style>
+    :root { --hanji: #e6e2d8; --sheet: #f3f0e8; --ink: #2a2825; --stone: #7d7b76; --ash: #55534f; --wood: #46423c; --fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .33 0 0 0 0 .27 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3Cg fill='none' stroke='%23695f4c' stroke-opacity='.28' stroke-width='.7'%3E%3Cpath d='M12 40q18-9 41 3M180 22q6 19-8 37M250 96q22 4 39-12M66 132q-4 24 12 40M140 180q25-11 52-2M28 248q20 8 33-7M226 214q-9 22 4 44M100 292q19-14 45-8M290 290q-15-10-18-30M205 130q11 7 27 3'/%3E%3C/g%3E%3C/svg%3E"); }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px clamp(14px, 3vw, 40px); background: var(--fiber), var(--hanji); color: var(--ink); font: 14px/1.7 "Gowun Dodum", "Malgun Gothic", sans-serif; }
+    h1, h2, h3, .price { font-family: "Gowun Batang", "Batang", serif; }
+    h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 40px); line-height: 1.3; }
+    .note { margin: 0; color: var(--ash); max-width: 80ch; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    #error { font-weight: 700; }
+    #error:empty { display: none; }
+    .layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; margin-top: 24px; }
+    #list { flex: 1 1 300px; max-width: 100%; }
+    .views { flex: 3 1 440px; min-width: 0; }
+
+    /* 손으로 찢은 한지 조각 */
+    .slip { position: relative; margin-bottom: 14px; filter: drop-shadow(0 2px 3px #2a282533); }
+    .card { display: block; width: 100%; text-align: left; font: inherit; color: var(--ash); border: 0; padding: 16px 20px 18px; cursor: pointer; background: var(--fiber), var(--sheet);
+      clip-path: polygon(0 3px, 7% 0, 19% 2px, 33% 0, 48% 3px, 62% 1px, 77% 3px, 90% 0, 100% 2px, 99.3% 34%, 100% 68%, 99% 100%, 86% calc(100% - 3px), 71% 100%, 57% calc(100% - 2px), 40% 100%, 26% calc(100% - 3px), 11% 100%, 0 calc(100% - 2px), .7% 62%, 0 29%); }
+    .card.on { background: var(--fiber), #c9c6be; color: var(--ink); }
+    .card div:nth-child(2) { color: var(--ink); }
+    .price { color: var(--ink); font-size: 19px; font-weight: 700; margin: 2px 0; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .card:focus-visible { outline-offset: -6px; }
+
+    /* 지도와 로드뷰: 나무 창틀 */
+    .frame { position: relative; padding: 9px; background: var(--wood); box-shadow: inset 0 0 0 2px #2a2825, 0 4px 10px #2a282540; }
+    .frame + .frame { margin-top: 18px; }
+    #map { width: 100%; height: 480px; background: var(--hanji); }
+    #map img[src*="mts.kakaocdn.net"] { filter: grayscale(1) sepia(.2) contrast(.92); }
+    .paper { position: absolute; inset: 9px; z-index: 10; pointer-events: none; background: var(--fiber); mix-blend-mode: multiply; opacity: .7; }
+    #roadview { width: 100%; height: 300px; display: grid; place-items: center; background: var(--sheet); color: var(--ash); }
+    #detail { margin-top: 22px; }
+    #detail h2 { font-size: 18px; margin: 0 0 6px; }
+    #detail h3 { font-size: 15px; margin: 16px 0 2px; border-bottom: 1px dashed var(--stone); }
+    #detail ul { margin: 6px 0 0; padding-left: 18px; }
+
+    /* 기와집 종이 오림 마커 */
+    .pin { display: block; width: 46px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; transition: transform .2s; filter: drop-shadow(1px 3px 2px #2a282570); }
+    .pin svg { display: block; width: 100%; height: 100%; }
+    .pin .roof { fill: var(--ash); stroke: var(--sheet); stroke-width: 1.5; }
+    .pin .wall { fill: #a9a6a0; stroke: var(--sheet); stroke-width: 1.5; }
+    .pin .door { fill: var(--sheet); }
+    .pin text { fill: var(--ink); font: 700 13px "Gowun Batang", serif; }
+    .pin:hover { transform: scale(1.12); }
+    .pin.on { transform: scale(1.4); }
+    .pin.on .roof { fill: var(--ink); }
+
+    .overlay_info { width: 240px; white-space: normal; background: var(--sheet); border: 2px solid var(--wood); font-size: 13px; }
+    .overlay_info a { display: block; padding: 8px 12px; background: var(--wood); color: var(--sheet); text-decoration: none; font-weight: 700; }
+    .overlay_info div { padding: 8px 12px; }
+    @media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+  </style>
+</head>
+<body>
+  <h1>관악구 2026년 12월 경매 5건</h1>
+  <p class="note" id="info"></p>
+  <p class="note">참고용입니다. 매각기일과 가격은 정정·취하·연기될 수 있으니 입찰 전 <a href="https://www.courtauction.go.kr" target="_blank" rel="noopener">법원경매정보</a> 원문을 확인하세요.</p>
+  <p id="error"></p>
+  <div class="layout">
+    <div id="list"></div>
+    <div class="views">
+      <div class="frame"><div id="map"></div><div class="paper"></div></div>
+      <div class="frame"><div id="roadview">왼쪽 물건이나 지도 마커를 누르면 로드뷰가 표시됩니다.</div></div>
+      <div id="detail"></div>
+    </div>
+  </div>
+
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=5675f8f4dffbfd2b726b7b6393fd2b78&autoload=false"></script>
+  <script>
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function won(value) {
+      const eok = Math.floor(value / 100000000);
+      const man = Math.floor((value % 100000000) / 10000);
+      return (eok ? eok + "억 " : "") + (man ? man.toLocaleString() + "만 " : "") + "원";
+    }
+
+    function ratio(item) {
+      return (item.minimumSalePrice / item.appraisedPrice * 100).toFixed(1) + "%";
+    }
+
+    function link(href, text) {
+      const a = el("a", text);
+      if (/^https?:\/\//.test(href)) a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      return a;
+    }
+
+    function renderDetail(item) {
+      const box = document.getElementById("detail");
+      box.textContent = "";
+      box.appendChild(el("h2", item.address + " 주변 500m"));
+      box.appendChild(link(item.kakaoMapLink, "카카오맵에서 열기"));
+      Object.values(item.nearby500m).forEach(group => {
+        box.appendChild(el("h3", group.label + " " + group.totalCount + "곳" + (group.totalCount > group.items.length ? " (가까운 " + group.items.length + "곳)" : "")));
+        const ul = el("ul");
+        group.items.forEach(place => {
+          const li = el("li");
+          li.append(link(place.url, place.name), " · " + place.distance_m + "m");
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      });
+    }
+
+    function house(number) {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 46 46");
+      const shape = (className, d) => {
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("class", className);
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+      };
+      shape("wall", "M9 21 H37 V43 H9 Z");
+      shape("roof", "M1 17 Q9 18 14 7 Q23 10 32 7 Q37 18 45 17 Q42 24 37 23 Q23 20 9 23 Q4 24 1 17 Z");
+      shape("door", "M15 27 H31 V43 H15 Z");
+      const text = document.createElementNS(NS, "text");
+      text.setAttribute("x", "23");
+      text.setAttribute("y", "39.5");
+      text.setAttribute("text-anchor", "middle");
+      text.textContent = number;
+      svg.appendChild(text);
+      return svg;
+    }
+
+    let select = () => {};
+
+    function renderList(items) {
+      items.forEach((item, i) => {
+        const card = el("button", undefined, "card");
+        card.append(
+          el("div", (i + 1) + ". " + item.usage),
+          el("div", item.address),
+          el("div", "최저 " + won(item.minimumSalePrice) + " (" + ratio(item) + ")", "price"),
+          el("div", "감정 " + won(item.appraisedPrice)),
+          el("div", "매각기일 " + item.saleDate + " " + item.saleTime),
+          el("div", item.caseNumber + " · " + item.court + " " + item.courtDept)
+        );
+        card.addEventListener("click", () => select(i));
+        const slip = el("div", undefined, "slip");
+        slip.appendChild(card);
+        document.getElementById("list").appendChild(slip);
+      });
+    }
+
+    function initMap(items) {
+      const position = item => new kakao.maps.LatLng(item.latitude, item.longitude);
+      const bounds = new kakao.maps.LatLngBounds();
+      items.forEach(item => bounds.extend(position(item)));
+
+      const map = new kakao.maps.Map(document.getElementById("map"), { center: position(items[0]), level: 6 });
+      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      map.setBounds(bounds);
+
+      const pins = items.map((item, i) => {
+        const pin = el("button", undefined, "pin");
+        pin.type = "button";
+        pin.title = (i + 1) + ". " + item.address;
+        pin.setAttribute("aria-label", pin.title + ", 최저 " + won(item.minimumSalePrice));
+        pin.appendChild(house(i + 1));
+        pin.addEventListener("click", () => select(i));
+        return new kakao.maps.CustomOverlay({ map, position: position(item), content: pin, clickable: true, yAnchor: 1 });
+      });
+
+      const circle = new kakao.maps.Circle({
+        radius: 500, strokeWeight: 2, strokeColor: "#55534f", strokeStyle: "dash",
+        fillColor: "#7d7b76", fillOpacity: 0.14
+      });
+      const rvClient = new kakao.maps.RoadviewClient();
+      const rvContainer = document.getElementById("roadview");
+      let selected = -1;
+
+      function overlayContent(item) {
+        const box = el("div", undefined, "overlay_info");
+        box.append(link(item.kakaoMapLink, item.caseNumber), el("div", item.usage + " · 최저 " + won(item.minimumSalePrice)));
+        return box;
+      }
+
+      return i => {
+        selected = i;
+        const item = items[i];
+        pins.forEach((p, n) => p.setZIndex(n === i ? 10 : 1));
+        document.querySelectorAll(".pin").forEach(p => p.classList.toggle("on", p.title.startsWith((i + 1) + ". ")));
+        circle.setPosition(position(item));
+        circle.setMap(map);
+        map.setLevel(5);
+        map.panTo(position(item));
+
+        rvClient.getNearestPanoId(position(item), 50, panoId => {
+          if (selected !== i) return;
+          rvContainer.textContent = "";
+          if (panoId === null) {
+            rvContainer.textContent = "이 위치 50m 안에는 로드뷰가 없습니다.";
+            return;
+          }
+          const rv = new kakao.maps.Roadview(rvContainer);
+          kakao.maps.event.addListener(rv, "init", () => {
+            const overlay = new kakao.maps.CustomOverlay({
+              position: position(item), content: overlayContent(item), xAnchor: 0.5, yAnchor: 0.5
+            });
+            overlay.setMap(rv);
+            rv.setViewpoint(rv.getProjection().viewpointFromCoords(overlay.getPosition(), overlay.getAltitude()));
+          });
+          rv.setPanoId(panoId, position(item));
+        });
+      };
+    }
+
+    fetch("auction-data.json", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(data => {
+        const items = data.items;
+        document.getElementById("info").textContent =
+          "자료 생성일 " + data.generatedAt + " · " + data.selection;
+        renderList(items);
+
+        const mark = i => {
+          document.querySelectorAll(".card").forEach((c, n) => c.classList.toggle("on", n === i));
+          renderDetail(items[i]);
+        };
+        select = mark;
+        mark(0);
+
+        if (!window.kakao) {
+          document.getElementById("error").textContent =
+            "지도를 불러오지 못했습니다. Kakao Developers에 " + location.origin + " 도메인 등록, 카카오맵 사용 설정, JavaScript 키를 확인하세요.";
+          return;
+        }
+        kakao.maps.load(() => {
+          const show = initMap(items);
+          select = i => { mark(i); show(i); };
+        });
+      })
+      .catch(error => {
+        document.getElementById("error").textContent =
+          "auction-data.json을 읽지 못했습니다 (" + error.message + "). 파일을 직접 열지 말고 http://localhost:5500/auction.html 로 접속하세요.";
+      });
+  </script>
+</body>
+</html>

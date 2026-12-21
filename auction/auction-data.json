@@ -1,0 +1,637 @@
+{
+  "generatedAt": "2026-12-20",
+  "selection": "관악구 2026-12 매각공고 중 유찰 2회 이상(비율 기준 추정)·최저가 3억 원 이하, 비율 낮은 순 5건. 저장된 auction_seoul.json 재사용(경매 사이트 재호출 없음)",
+  "priceUnit": "원",
+  "geocodeSource": "Kakao Local via k-skill-proxy (/v1/kakao-local/geocode)",
+  "placesSource": "Kakao Local category search (SW8/CS2/SC4/HP8), radius 500m, 가까운 순 최대 5건 표시",
+  "errors": [],
+  "count": 5,
+  "items": [
+    {
+      "caseNumber": "2025타경102868",
+      "itemSeq": "1",
+      "address": "서울특별시 관악구 봉천동 649-25",
+      "usage": "단독주택 다가구주택",
+      "appraisedPrice": 1227175230,
+      "minimumSalePrice": 257358000,
+      "saleDate": "2026-12-22",
+      "saleTime": "10:00",
+      "latitude": 37.4878866176293,
+      "longitude": 126.935179473047,
+      "geocodeQuery": "서울특별시 관악구 봉천동 649-25",
+      "nearestSubway": null,
+      "kakaoMapLink": "https://map.kakao.com/link/map/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%80%EC%95%85%EA%B5%AC%20%EB%B4%89%EC%B2%9C%EB%8F%99%20649-25,37.4878866176293,126.935179473047",
+      "nearby500m": {
+        "subway": {
+          "label": "지하철역",
+          "totalCount": 0,
+          "items": []
+        },
+        "convenienceStore": {
+          "label": "편의점",
+          "totalCount": 25,
+          "items": [
+            {
+              "name": "CU 봉천다옴점",
+              "distance_m": 52,
+              "address": "서울 관악구 봉천로23길 27",
+              "url": "http://place.map.kakao.com/430819736"
+            },
+            {
+              "name": "CU 보라매당곡점",
+              "distance_m": 138,
+              "address": "서울 관악구 봉천로21길 41",
+              "url": "http://place.map.kakao.com/26775730"
+            },
+            {
+              "name": "GS25 봉천동신점",
+              "distance_m": 140,
+              "address": "서울 관악구 봉천로21나길 35",
+              "url": "http://place.map.kakao.com/26611941"
+            },
+            {
+              "name": "CU 관악봉천로점",
+              "distance_m": 164,
+              "address": "서울 관악구 봉천로23다길 23",
+              "url": "http://place.map.kakao.com/804447957"
+            },
+            {
+              "name": "이마트24 봉일시장점",
+              "distance_m": 258,
+              "address": "서울 관악구 봉천로23나길 45",
+              "url": "http://place.map.kakao.com/58538309"
+            }
+          ]
+        },
+        "school": {
+          "label": "학교",
+          "totalCount": 1,
+          "items": [
+            {
+              "name": "당곡고등학교",
+              "distance_m": 435,
+              "address": "서울 관악구 봉천로21길 108",
+              "url": "http://place.map.kakao.com/7814204"
+            }
+          ]
+        },
+        "hospital": {
+          "label": "병원",
+          "totalCount": 16,
+          "items": [
+            {
+              "name": "아름드리가정의원",
+              "distance_m": 238,
+              "address": "서울 관악구 봉천로 281",
+              "url": "http://place.map.kakao.com/2087822352"
+            },
+            {
+              "name": "양지동물병원",
+              "distance_m": 288,
+              "address": "서울 관악구 남부순환로191길 6",
+              "url": "http://place.map.kakao.com/12607410"
+            },
+            {
+              "name": "관악이웃치과의원",
+              "distance_m": 333,
+              "address": "서울 관악구 남부순환로 1649",
+              "url": "http://place.map.kakao.com/1395486920"
+            },
+            {
+              "name": "서울GS항외과의원",
+              "distance_m": 390,
+              "address": "서울 관악구 남부순환로 1641",
+              "url": "http://place.map.kakao.com/1193216816"
+            },
+            {
+              "name": "푸른치과의원",
+              "distance_m": 397,
+              "address": "서울 관악구 은천로 35",
+              "url": "http://place.map.kakao.com/16819376"
+            }
+          ]
+        }
+      },
+      "court": "서울중앙지방법원",
+      "courtDept": "경매1계",
+      "source": {
+        "name": "법원경매정보 매각공고",
+        "url": "https://www.courtauction.go.kr",
+        "note": "서울중앙지방법원 경매1계 2026-12-22 매각공고 (사건번호로 사이트에서 검색)"
+      },
+      "queriedAt": "2026-12-20"
+    },
+    {
+      "caseNumber": "2025타경104190",
+      "itemSeq": "1",
+      "address": "서울특별시 관악구 신림동 646-317 대림아트빌 2층201호",
+      "usage": "연립주택 다세대 빌라",
+      "appraisedPrice": 203000000,
+      "minimumSalePrice": 53215000,
+      "saleDate": "2026-12-22",
+      "saleTime": "10:00",
+      "latitude": 37.4682868343551,
+      "longitude": 126.925202712911,
+      "geocodeQuery": "서울특별시 관악구 신림동 646-317",
+      "nearestSubway": null,
+      "kakaoMapLink": "https://map.kakao.com/link/map/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%80%EC%95%85%EA%B5%AC%20%EC%8B%A0%EB%A6%BC%EB%8F%99%20646-317,37.4682868343551,126.925202712911",
+      "nearby500m": {
+        "subway": {
+          "label": "지하철역",
+          "totalCount": 0,
+          "items": []
+        },
+        "convenienceStore": {
+          "label": "편의점",
+          "totalCount": 6,
+          "items": [
+            {
+              "name": "GS25 관악배수지점",
+              "distance_m": 132,
+              "address": "서울 관악구 난곡로26길 89",
+              "url": "http://place.map.kakao.com/245361022"
+            },
+            {
+              "name": "GS25 신림주공점",
+              "distance_m": 399,
+              "address": "서울 관악구 광신길 210",
+              "url": "http://place.map.kakao.com/245318078"
+            },
+            {
+              "name": "세븐일레븐 관악난우점",
+              "distance_m": 416,
+              "address": "서울 관악구 난곡로16길 3",
+              "url": "http://place.map.kakao.com/1869936161"
+            },
+            {
+              "name": "CU 관악광신점",
+              "distance_m": 462,
+              "address": "서울 관악구 원신길 134",
+              "url": "http://place.map.kakao.com/1482698326"
+            },
+            {
+              "name": "세븐일레븐 우림난우점",
+              "distance_m": 473,
+              "address": "서울 관악구 난곡로24길 1",
+              "url": "http://place.map.kakao.com/1603438972"
+            }
+          ]
+        },
+        "school": {
+          "label": "학교",
+          "totalCount": 7,
+          "items": [
+            {
+              "name": "서울원신초등학교",
+              "distance_m": 208,
+              "address": "서울 관악구 광신길 177",
+              "url": "http://place.map.kakao.com/8370205"
+            },
+            {
+              "name": "난우중학교",
+              "distance_m": 258,
+              "address": "서울 관악구 난곡로16길 32",
+              "url": "http://place.map.kakao.com/8208695"
+            },
+            {
+              "name": "광신방송예술고등학교",
+              "distance_m": 280,
+              "address": "서울 관악구 광신길 141",
+              "url": "http://place.map.kakao.com/8202110"
+            },
+            {
+              "name": "광신중학교",
+              "distance_m": 338,
+              "address": "서울 관악구 광신길 141",
+              "url": "http://place.map.kakao.com/11369279"
+            },
+            {
+              "name": "남강중학교",
+              "distance_m": 367,
+              "address": "서울 관악구 난곡로34길 80",
+              "url": "http://place.map.kakao.com/10185767"
+            }
+          ]
+        },
+        "hospital": {
+          "label": "병원",
+          "totalCount": 2,
+          "items": [
+            {
+              "name": "삼성탑의원",
+              "distance_m": 397,
+              "address": "서울 관악구 광신길 217",
+              "url": "http://place.map.kakao.com/13616400"
+            },
+            {
+              "name": "연세양지가정의원",
+              "distance_m": 462,
+              "address": "서울 관악구 난곡로26길 13",
+              "url": "http://place.map.kakao.com/10663729"
+            }
+          ]
+        }
+      },
+      "court": "서울중앙지방법원",
+      "courtDept": "경매1계",
+      "source": {
+        "name": "법원경매정보 매각공고",
+        "url": "https://www.courtauction.go.kr",
+        "note": "서울중앙지방법원 경매1계 2026-12-22 매각공고 (사건번호로 사이트에서 검색)"
+      },
+      "queriedAt": "2026-12-20"
+    },
+    {
+      "caseNumber": "2025타경103319",
+      "itemSeq": "1",
+      "address": "서울특별시 관악구 봉천동 1577-17 휴테라스 4층403호",
+      "usage": "연립주택 다세대 빌라",
+      "appraisedPrice": 516000000,
+      "minimumSalePrice": 135268000,
+      "saleDate": "2026-12-24",
+      "saleTime": "10:00",
+      "latitude": 37.477854061275,
+      "longitude": 126.946505293774,
+      "geocodeQuery": "서울특별시 관악구 봉천동 1577-17",
+      "nearestSubway": null,
+      "kakaoMapLink": "https://map.kakao.com/link/map/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%80%EC%95%85%EA%B5%AC%20%EB%B4%89%EC%B2%9C%EB%8F%99%201577-17,37.477854061275,126.946505293774",
+      "nearby500m": {
+        "subway": {
+          "label": "지하철역",
+          "totalCount": 0,
+          "items": []
+        },
+        "convenienceStore": {
+          "label": "편의점",
+          "totalCount": 22,
+          "items": [
+            {
+              "name": "이마트24 R관악청룡점",
+              "distance_m": 96,
+              "address": "서울 관악구 청룡중앙길 12",
+              "url": "http://place.map.kakao.com/2093034283"
+            },
+            {
+              "name": "GS25 봉천아이원점",
+              "distance_m": 124,
+              "address": "서울 관악구 청룡9길 1",
+              "url": "http://place.map.kakao.com/25757489"
+            },
+            {
+              "name": "세븐일레븐 관악쑥고개점",
+              "distance_m": 194,
+              "address": "서울 관악구 쑥고개로 99",
+              "url": "http://place.map.kakao.com/13064292"
+            },
+            {
+              "name": "CU 관악블루점",
+              "distance_m": 213,
+              "address": "서울 관악구 남부순환로214길 46",
+              "url": "http://place.map.kakao.com/16091309"
+            },
+            {
+              "name": "세븐일레븐 관악청룡로점",
+              "distance_m": 214,
+              "address": "서울 관악구 청룡길 45",
+              "url": "http://place.map.kakao.com/1746938843"
+            }
+          ]
+        },
+        "school": {
+          "label": "학교",
+          "totalCount": 4,
+          "items": [
+            {
+              "name": "영락의료과학고등학교",
+              "distance_m": 210,
+              "address": "서울 관악구 청룡16길 25",
+              "url": "http://place.map.kakao.com/2050518208"
+            },
+            {
+              "name": "영락고등학교",
+              "distance_m": 250,
+              "address": "서울 관악구 청룡16길 25",
+              "url": "http://place.map.kakao.com/8007165"
+            },
+            {
+              "name": "서울관악초등학교",
+              "distance_m": 438,
+              "address": "서울 관악구 청룡4길 49",
+              "url": "http://place.map.kakao.com/7940284"
+            },
+            {
+              "name": "서울청룡초등학교",
+              "distance_m": 475,
+              "address": "서울 관악구 관악로5길 61",
+              "url": "http://place.map.kakao.com/10491718"
+            }
+          ]
+        },
+        "hospital": {
+          "label": "병원",
+          "totalCount": 19,
+          "items": [
+            {
+              "name": "관악하나가정의학과의원",
+              "distance_m": 148,
+              "address": "서울 관악구 쑥고개로 86",
+              "url": "http://place.map.kakao.com/12704286"
+            },
+            {
+              "name": "다니엘치과",
+              "distance_m": 150,
+              "address": "서울 관악구 쑥고개로 86",
+              "url": "http://place.map.kakao.com/11024413"
+            },
+            {
+              "name": "스마일덴치과의원",
+              "distance_m": 208,
+              "address": "서울 관악구 청룡길 48",
+              "url": "http://place.map.kakao.com/493382766"
+            },
+            {
+              "name": "진앤미의원",
+              "distance_m": 208,
+              "address": "서울 관악구 청룡길 48",
+              "url": "http://place.map.kakao.com/1440516898"
+            },
+            {
+              "name": "차봉연엔도내과의원",
+              "distance_m": 218,
+              "address": "서울 관악구 쑥고개로 110",
+              "url": "http://place.map.kakao.com/996027251"
+            }
+          ]
+        }
+      },
+      "court": "서울중앙지방법원",
+      "courtDept": "경매2계",
+      "source": {
+        "name": "법원경매정보 매각공고",
+        "url": "https://www.courtauction.go.kr",
+        "note": "서울중앙지방법원 경매2계 2026-12-24 매각공고 (사건번호로 사이트에서 검색)"
+      },
+      "queriedAt": "2026-12-20"
+    },
+    {
+      "caseNumber": "2025타경102349",
+      "itemSeq": "1",
+      "address": "서울특별시 관악구 신림동 1431-38 신림오피스텔 3층309호",
+      "usage": "상가 오피스텔 근린시설",
+      "appraisedPrice": 132000000,
+      "minimumSalePrice": 43255000,
+      "saleDate": "2026-12-24",
+      "saleTime": "10:00",
+      "latitude": 37.4871297947121,
+      "longitude": 126.928504688709,
+      "geocodeQuery": "서울특별시 관악구 신림동 1431-38",
+      "nearestSubway": {
+        "name": "신림역 신림선",
+        "distance_m": 268
+      },
+      "kakaoMapLink": "https://map.kakao.com/link/map/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%80%EC%95%85%EA%B5%AC%20%EC%8B%A0%EB%A6%BC%EB%8F%99%201431-38,37.4871297947121,126.928504688709",
+      "nearby500m": {
+        "subway": {
+          "label": "지하철역",
+          "totalCount": 3,
+          "items": [
+            {
+              "name": "신림역 신림선",
+              "distance_m": 268,
+              "address": "서울 관악구 남부순환로 지하 1614",
+              "url": "http://place.map.kakao.com/606518532"
+            },
+            {
+              "name": "신림역 2호선",
+              "distance_m": 335,
+              "address": "서울 관악구 남부순환로 지하 1614",
+              "url": "http://place.map.kakao.com/21160540"
+            },
+            {
+              "name": "당곡역 신림선",
+              "distance_m": 353,
+              "address": "서울 관악구 보라매로 6",
+              "url": "http://place.map.kakao.com/606693160"
+            }
+          ]
+        },
+        "convenienceStore": {
+          "label": "편의점",
+          "totalCount": 46,
+          "items": [
+            {
+              "name": "세븐일레븐 신림패션점",
+              "distance_m": 32,
+              "address": "서울 관악구 신림로 373",
+              "url": "http://place.map.kakao.com/19429144"
+            },
+            {
+              "name": "GS25 뉴신림사랑점",
+              "distance_m": 67,
+              "address": "서울 관악구 신림동1길 21",
+              "url": "http://place.map.kakao.com/292392510"
+            },
+            {
+              "name": "세븐일레븐 관악색동점",
+              "distance_m": 96,
+              "address": "서울 관악구 신림로70길 7",
+              "url": "http://place.map.kakao.com/12149170"
+            },
+            {
+              "name": "세븐일레븐 신림문화점",
+              "distance_m": 128,
+              "address": "서울 관악구 신림동길 15",
+              "url": "http://place.map.kakao.com/13056478"
+            },
+            {
+              "name": "GS25 신림양지점",
+              "distance_m": 143,
+              "address": "서울 관악구 신림로68길 10",
+              "url": "http://place.map.kakao.com/1640777763"
+            }
+          ]
+        },
+        "school": {
+          "label": "학교",
+          "totalCount": 1,
+          "items": [
+            {
+              "name": "서울당곡초등학교",
+              "distance_m": 368,
+              "address": "서울 관악구 보라매로2길 23",
+              "url": "http://place.map.kakao.com/11135024"
+            }
+          ]
+        },
+        "hospital": {
+          "label": "병원",
+          "totalCount": 80,
+          "items": [
+            {
+              "name": "희망찬안과의원",
+              "distance_m": 61,
+              "address": "서울 관악구 신림로 368-1",
+              "url": "http://place.map.kakao.com/8057846"
+            },
+            {
+              "name": "김의원",
+              "distance_m": 66,
+              "address": "서울 관악구 신림로 368",
+              "url": "http://place.map.kakao.com/1873218318"
+            },
+            {
+              "name": "아트치과의원",
+              "distance_m": 73,
+              "address": "서울 관악구 신림로 366",
+              "url": "http://place.map.kakao.com/9227166"
+            },
+            {
+              "name": "함초롬피부과의원",
+              "distance_m": 74,
+              "address": "서울 관악구 신림로 366",
+              "url": "http://place.map.kakao.com/10017066"
+            },
+            {
+              "name": "신림평온정신건강의학과의원",
+              "distance_m": 75,
+              "address": "서울 관악구 신림로 366",
+              "url": "http://place.map.kakao.com/1699824140"
+            }
+          ]
+        }
+      },
+      "court": "서울중앙지방법원",
+      "courtDept": "경매2계",
+      "source": {
+        "name": "법원경매정보 매각공고",
+        "url": "https://www.courtauction.go.kr",
+        "note": "서울중앙지방법원 경매2계 2026-12-24 매각공고 (사건번호로 사이트에서 검색)"
+      },
+      "queriedAt": "2026-12-20"
+    },
+    {
+      "caseNumber": "2025타경103184",
+      "itemSeq": "1",
+      "address": "서울특별시 관악구 신림동 529-15 11층1102호",
+      "usage": "연립주택 다세대 빌라",
+      "appraisedPrice": 147000000,
+      "minimumSalePrice": 48170000,
+      "saleDate": "2026-12-24",
+      "saleTime": "10:00",
+      "latitude": 37.4834737564551,
+      "longitude": 126.914634005747,
+      "geocodeQuery": "서울특별시 관악구 신림동 529-15",
+      "nearestSubway": {
+        "name": "신대방역 2호선",
+        "distance_m": 474
+      },
+      "kakaoMapLink": "https://map.kakao.com/link/map/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%80%EC%95%85%EA%B5%AC%20%EC%8B%A0%EB%A6%BC%EB%8F%99%20529-15,37.4834737564551,126.914634005747",
+      "nearby500m": {
+        "subway": {
+          "label": "지하철역",
+          "totalCount": 1,
+          "items": [
+            {
+              "name": "신대방역 2호선",
+              "distance_m": 474,
+              "address": "서울 동작구 대림로 2",
+              "url": "http://place.map.kakao.com/21160587"
+            }
+          ]
+        },
+        "convenienceStore": {
+          "label": "편의점",
+          "totalCount": 32,
+          "items": [
+            {
+              "name": "GS25 신대방노블점",
+              "distance_m": 25,
+              "address": "서울 관악구 난곡로 332",
+              "url": "http://place.map.kakao.com/2074461872"
+            },
+            {
+              "name": "GS25 신림리치점",
+              "distance_m": 94,
+              "address": "서울 관악구 조원로18길 25",
+              "url": "http://place.map.kakao.com/1138982500"
+            },
+            {
+              "name": "CU 관악건영점",
+              "distance_m": 105,
+              "address": "서울 관악구 남부순환로161가길 71",
+              "url": "http://place.map.kakao.com/19207797"
+            },
+            {
+              "name": "세븐일레븐 관악신사점",
+              "distance_m": 117,
+              "address": "서울 관악구 난곡로 318",
+              "url": "http://place.map.kakao.com/12149223"
+            },
+            {
+              "name": "CU 관악신사점",
+              "distance_m": 142,
+              "address": "서울 관악구 관천로11길 160",
+              "url": "http://place.map.kakao.com/16618979"
+            }
+          ]
+        },
+        "school": {
+          "label": "학교",
+          "totalCount": 1,
+          "items": [
+            {
+              "name": "서울조원초등학교",
+              "distance_m": 453,
+              "address": "서울 관악구 조원로 67",
+              "url": "http://place.map.kakao.com/7937588"
+            }
+          ]
+        },
+        "hospital": {
+          "label": "병원",
+          "totalCount": 40,
+          "items": [
+            {
+              "name": "성모의원",
+              "distance_m": 88,
+              "address": "서울 관악구 난곡로 335",
+              "url": "http://place.map.kakao.com/13504792"
+            },
+            {
+              "name": "센트럴치과",
+              "distance_m": 141,
+              "address": "서울 관악구 난곡로 316",
+              "url": "http://place.map.kakao.com/12651680"
+            },
+            {
+              "name": "으뜸이비인후과의원",
+              "distance_m": 143,
+              "address": "서울 관악구 난곡로 316",
+              "url": "http://place.map.kakao.com/13514034"
+            },
+            {
+              "name": "새생명내과의원",
+              "distance_m": 144,
+              "address": "서울 관악구 난곡로 316",
+              "url": "http://place.map.kakao.com/9078180"
+            },
+            {
+              "name": "주연화 내과의원",
+              "distance_m": 146,
+              "address": "서울 관악구 남부순환로 1479",
+              "url": "http://place.map.kakao.com/1202583515"
+            }
+          ]
+        }
+      },
+      "court": "서울중앙지방법원",
+      "courtDept": "경매2계",
+      "source": {
+        "name": "법원경매정보 매각공고",
+        "url": "https://www.courtauction.go.kr",
+        "note": "서울중앙지방법원 경매2계 2026-12-24 매각공고 (사건번호로 사이트에서 검색)"
+      },
+      "queriedAt": "2026-12-20"
+    }
+  ]
+}
