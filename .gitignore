@@ -30,3 +30,6 @@ Thumbs.db
 
 # 개인 관심종목
 /stock-lab/관심종목_*.html
+
+# 만드는 중인 임시 폴더
+/movie.new/
