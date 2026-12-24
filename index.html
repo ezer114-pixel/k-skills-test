@@ -43,7 +43,7 @@
     <header>
       <h1>k-skills-test</h1>
       <form class="search" id="form" role="search">
-        <input id="q" type="search" placeholder="경매, 카페, 지도 검색" aria-label="페이지 검색">
+        <input id="q" type="search" placeholder="경매, 카페, 지도, 영화 검색" aria-label="페이지 검색">
         <button type="submit">검색</button>
       </form>
     </header>
@@ -52,6 +52,8 @@
       <button type="button" data-cat="auction" aria-pressed="false">부동산 경매</button>
       <button type="button" data-cat="cafe" aria-pressed="false">카페 상권</button>
       <button type="button" data-cat="map" aria-pressed="false">지도</button>
+      <button type="button" data-cat="design" aria-pressed="false">카드뉴스·디자인</button>
+      <button type="button" data-cat="movie" aria-pressed="false">영화</button>
     </nav>
   </div>
 
@@ -76,6 +78,20 @@
       <section class="box group" data-cat="map">
         <h2>지도</h2>
         <a class="item" href="kakaomap.html"><div class="icon" aria-hidden="true">☕</div><div><strong>여의도역 카페 5곳</strong><span>지도와 로드뷰에 올린 안내창</span></div></a>
+      </section>
+
+      <section class="box group" data-cat="design">
+        <h2>카드뉴스·디자인</h2>
+        <a class="item" href="stalking-cardnews/cardnews.html"><div class="icon" aria-hidden="true">📰</div><div><strong>스토킹 카드뉴스</strong><span>웹으로 보는 카드뉴스</span></div></a>
+        <a class="item" href="stalking-cardnews/stalking-cardnews.pptx"><div class="icon" aria-hidden="true">📎</div><div><strong>스토킹 카드뉴스 PPT</strong><span>파워포인트 파일 내려받기</span></div></a>
+        <a class="item" href="design-samples/0_%EC%A0%84%EC%B2%B4%EB%B3%B4%EA%B8%B0.png"><div class="icon" aria-hidden="true">🎨</div><div><strong>디자인 스타일 샘플 8가지</strong><span>종이 콜라주, 네온 간판, 수묵화 등을 한 장에 모은 그림</span></div></a>
+      </section>
+
+      <section class="box group" data-cat="movie">
+        <h2>영화</h2>
+        <p class="sub">영화 정보를 불러오는 서버가 필요해 내 컴퓨터에서만 작동합니다. 누르면 GitHub의 파일로 이동합니다.</p>
+        <a class="item" href="https://github.com/ezer114-pixel/k-skills-test/tree/main/movie-lab/movie-night"><div class="icon" aria-hidden="true">🍿</div><div><strong>오늘 밤 한 편</strong><span>예매순위 3D 막대, 상세페이지, 예매 연결</span></div></a>
+        <a class="item" href="https://github.com/ezer114-pixel/k-skills-test/tree/main/movie-lab"><div class="icon" aria-hidden="true">🎬</div><div><strong>영화 사이트 5개</strong><span>무비랩, 박스오피스, 크리스마스 1·2, 오늘의 상영관</span></div></a>
       </section>
     </div>
 
