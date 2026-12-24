@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 상영관</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600&family=Hahmlet:wght@600;700&display=swap">
+<style>
+:root{--deep:#071a18;--wall:#0f332d;--moss:#1d4d43;--seat:#e0623a;--brass:#e3b565;--light:#f2f5ee;--soft:#a9c2b8;--show:"Hahmlet","Nanum Myeongjo",Batang,serif;--text:"Gothic A1","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}html{scrollbar-color:var(--moss) var(--deep)}
+body{margin:0;background:var(--deep);color:var(--light);font:400 16px/1.65 var(--text);word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hall{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--deep) center 12%/min(86%,900px) auto no-repeat}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hall:after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#071a1800,#071a18e0 72%,var(--deep));pointer-events:none}
+.bar{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(16px,4vw,56px)}
+.bar b{font:700 22px/1 var(--show);text-shadow:0 1px 8px #000}
+.lamp{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px}.lamp i{width:46px;height:26px;border-radius:13px;background:#0009;box-shadow:inset 0 0 0 1.5px var(--brass);position:relative}.lamp i:after{content:"";position:absolute;top:5px;left:5px;width:16px;height:16px;border-radius:50%;background:var(--brass);transition:translate .2s}
+.lamp[aria-checked=true] i{background:var(--brass)}.lamp[aria-checked=true] i:after{translate:20px;background:var(--deep)}
+.now{position:absolute;z-index:3;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);align-items:end;gap:20px 40px}
+h1{margin:0;font:700 clamp(34px,4.6vw,66px)/1.14 var(--show);text-shadow:0 2px 20px #000b;text-wrap:balance}h1.long{font-size:clamp(27px,3.3vw,46px)}
+#meta{margin:10px 0 18px;color:#dfe9e2}#meta strong{color:var(--brass);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.go{min-height:48px;padding:0 24px;border-radius:4px;background:var(--seat);color:#1d0a03;font-weight:600}.go.b{background:#0f332dcc;color:var(--light);box-shadow:inset 0 0 0 1.5px #a9c2b88a}
+.reelbox{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.reelbox>button{height:60px;display:grid;place-content:center}.reelbox svg,.shut svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#reel{display:flex;gap:10px;overflow-x:auto;list-style:none;margin:0;padding:10px 4px 8px;scrollbar-width:none;scroll-behavior:smooth}
+#reel li{flex:0 0 72px}#reel button{display:block;width:72px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;background:var(--moss);opacity:.62;transition:opacity .2s,translate .2s}#reel button:hover{opacity:1}#reel button[aria-current]{opacity:1;translate:0 -6px;box-shadow:0 0 0 3px var(--brass)}
+#reel img,.case img{width:100%;height:100%;object-fit:cover;display:block}
+/* 예고편: 카메라가 스크린 앞으로 다가가면 그 자리에 공식 플레이어가 놓인다 */
+#player{position:absolute;z-index:4;background:#000;display:grid;place-content:center;text-align:center;padding:0}#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#player p{margin:0;padding:20px;max-width:44ch}
+.out{position:absolute;z-index:5;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:20px}
+.watching .now,.watching .bar{visibility:hidden}.watching:after{opacity:0}
+.say{position:absolute;z-index:4;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}.say p{margin:0;font-size:18px}
+/* 로비: 벽에 걸린 포스터 액자 */
+main{background:linear-gradient(var(--deep),var(--wall) 220px);padding:70px clamp(16px,4vw,56px) 90px}
+.in{max-width:1400px;margin:auto}h2{margin:0;font:700 clamp(28px,3.4vw,44px)/1.25 var(--show)}#count{margin:4px 0 34px;color:var(--soft)}
+#lobby{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:44px 30px}
+.case{display:block;width:100%;text-align:left}.frame{position:relative;display:block;aspect-ratio:2/3;border:7px solid #9b7436;border-top-color:#d9ab5a;border-right-color:#b98b43;outline:1px solid #051311;background:var(--moss);box-shadow:0 -26px 50px -14px #ffd9914d,0 20px 26px -8px #03100ecc}
+.case:hover .frame,.case:focus-visible .frame{box-shadow:0 -30px 60px -6px #ffd9919e,0 20px 26px -8px #03100ecc}.case:focus-visible{outline-offset:8px}
+.case strong{display:block;margin-top:16px;font-size:18px;line-height:1.4;font-weight:600}.case small{display:block;font-size:14px;color:var(--soft)}.case em{font-style:normal;color:var(--brass);font-size:14px;font-weight:600}
+footer{background:var(--deep);color:var(--soft);font-size:14px;padding:26px clamp(16px,4vw,56px) 40px}footer p{margin:0 0 3px}
+dialog{width:min(980px,100%);max-width:none;max-height:92dvh;margin:auto;padding:0;border:0;background:var(--wall);color:var(--light);border-radius:5px;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#03100ee0}
+.shut{position:sticky;top:10px;z-index:2;float:right;margin:10px 10px -54px 0;width:44px;height:44px;border-radius:50%;background:#071a18e6;display:grid;place-content:center}
+.leaf{display:grid;grid-template-columns:260px minmax(0,1fr);gap:34px;padding:36px clamp(18px,4vw,42px) 40px}.leaf>img{width:100%;border-radius:3px;display:block}
+.leaf h2{padding-right:46px}dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:12px 0 16px}dl div{display:flex;gap:8px}dt{color:var(--soft)}dd{margin:0}.plot{margin:0 0 20px;max-width:66ch;line-height:1.8}
+h3{margin:26px 0 8px;font:600 20px/1.3 var(--show)}.cast{display:flex;gap:14px;overflow-x:auto;list-style:none;margin:0;padding:4px 0 10px;scrollbar-color:var(--moss) #0000}.cast li{flex:0 0 92px;font-size:14px;line-height:1.35}.cast span{display:grid;place-content:center;width:92px;height:112px;margin-bottom:6px;background:var(--moss) center/cover;border-radius:3px;font:600 28px var(--show)}.cast small{color:var(--soft);display:block}
+@media(max-width:900px){.now{grid-template-columns:minmax(0,1fr);gap:14px;bottom:14px}.hall:after{height:62%}#reel li{flex-basis:62px}#reel button{width:62px}.reelbox{grid-template-columns:minmax(0,1fr)}.reelbox>button{display:none}#lobby{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 18px}.frame{border-width:5px}.leaf{grid-template-columns:minmax(0,1fr)}.leaf>img{width:150px}dialog{max-height:100dvh;height:100dvh;border-radius:0}#meta{margin:6px 0 12px}.go{padding:0 18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section class="hall" id="hall" aria-label="상영관">
+ <canvas id="stage" aria-hidden="true"></canvas>
+ <div class="bar"><b>오늘의 상영관</b><button class="lamp" id="lamp" type="button" role="switch" aria-checked="false">객석 조명<i></i></button></div>
+ <div class="now" id="now" hidden><div><h1 id="title"></h1><p id="meta"></p><div class="acts"><button class="go" id="watch" type="button">예고편 상영</button><button class="go b" id="info" type="button">줄거리와 배우</button></div></div>
+ <div class="reelbox"><button id="prev" type="button" aria-label="이전 영화"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><ul id="reel"></ul><button id="next" type="button" aria-label="다음 영화"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+ <div id="player" role="region" aria-label="예고편" hidden></div>
+ <div class="out" id="out" hidden><button class="go" id="leave" type="button">객석으로 돌아가기</button><a id="yt" target="_blank" rel="noopener">YouTube에서 보기<span class="sr"> (새 창)</span></a></div>
+ <div class="say" id="say" role="status"><p>상영관 문을 여는 중이에요.</p></div>
+</section>
+<main><div class="in"><h2>지금 걸려 있는 영화</h2><p id="count"></p><ul id="lobby"></ul></div></main>
+<footer><p>상영작과 영화 정보: TMDB. 순위와 관객 수: 영화진흥위원회 영화관입장권통합전산망(KOBIS). 예고편: YouTube.</p><p>극장마다 상영 여부가 다르니 예매 전에 확인해 주세요.</p><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></footer>
+<dialog id="dlg" aria-labelledby="dT"><button class="shut" id="shut" type="button" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div id="leaf"></div></dialog>
+<script src="/lib/three.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),num=n=>n.toLocaleString("ko-KR"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const url=(size,p)=>/^\/[\w.-]+$/.test(p||"")?"https://image.tmdb.org/t/p/"+size+p:"";
+function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e;}
+function btn(cls,act,...kids){const b=el("button",cls,...kids);b.type="button";b.addEventListener("click",act);return b;}
+const pic=(size,p,alt="")=>{const i=new Image();i.alt=alt;i.loading="lazy";const u=url(size,p);if(u)i.src=u;return i;};
+async function api(path){let r,d;try{r=await fetch("/api/"+path);d=await r.json();}catch{throw Error("서버에 연결하지 못했어요. cinema_server.py가 켜져 있는지 확인해 주세요");}if(!r.ok)throw Error(d.error||"오류가 났어요");return d;}
+const day=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split("-").map(Number).join(". ")+". 개봉":"개봉일 미정";
+
+/* 3D 상영관 */
+const hall=(()=>{
+ if(!window.THREE)return null;const T=THREE,cv=$("#stage");let R;
+ try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});}catch{return null;}
+ R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+ const S=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,80);S.background=new T.Color("#040f0e");S.fog=new T.Fog("#040f0e",16,40);
+ const SW=12,SH=6.75,SC=new T.Vector3(0,5,-11),std=(c,r=.85,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const box=(w,h,d,mat,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);S.add(m);return m;};
+ const dummy=new T.Object3D();
+ const many=(geo,mat,list)=>{const m=new T.InstancedMesh(geo,mat,list.length);list.forEach(([x,y,z,ry=0,rx=0],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,0,"YXZ");dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);});m.frustumCulled=false;S.add(m);return m;};
+ const slab=(w,h,d,r)=>{const s=new T.Shape(),x=w/2;s.moveTo(-x,0);s.lineTo(x,0);s.lineTo(x,h-r);s.quadraticCurveTo(x,h,x-r,h);s.lineTo(-x+r,h);s.quadraticCurveTo(-x,h,-x,h-r);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3,curveSegments:8});g.translate(0,0,-d/2);return g;};
+ // 객석: 스크린을 향해 살짝 휜 여덟 줄, 가운데 통로
+ const backs=[],pads=[],arms=[],STEP=.34;
+ for(let r=0;r<9;r++){const z=-4.6+r*1.42,y=r*STEP;box(22,STEP+.02,1.44,std("#12221f",1),0,y-STEP/2,z);
+  for(let i=0;i<9;i++)for(const s of[-1,1]){const x=s*(1.05+i*.86),zz=z-x*x*.012,ry=x*.022;backs.push([x,y+.42,zz+.3,ry,.14]);pads.push([x,y+.38,zz-.08,ry]);arms.push([x-.43,y+.35,zz,ry]);if(i===8)arms.push([x+.43,y+.35,zz,ry]);}
+  for(const s of[-1,1])box(.05,.03,.3,new T.MeshBasicMaterial({color:"#e3b565"}),s*.55,y+.02,z);}
+ const cloth=std("#d4552f",.92);many(slab(.7,.86,.12,.2),cloth,backs);many(new T.BoxGeometry(.68,.16,.6),cloth,pads);many(slab(.09,.36,.52,.04),std("#17100d",.6),arms);
+ // 벽: 세로 나무살과 놋쇠 등
+ const wall=std("#1c5648",.9),slats=[];box(24,.1,34,std("#0c1a18",1),0,-.4,0);box(24,.2,34,std("#0b1f1c",1),0,10.6,0);
+ for(const s of[-1,1]){box(.2,11,34,std("#0d2c26",1),s*10.6,5,0);for(let i=0;i<58;i++)slats.push([s*(10.36-(i%3)*.05),5,-14+i*.46]);}
+ many(new T.BoxGeometry(.16,11,.2),wall,slats);
+ const brass=std("#e3b565",.3,.9),glow=new T.MeshBasicMaterial({color:"#ffd796"}),sconce=[];
+ for(const s of[-1,1])for(const z of[-6,-.5,5]){const c=new T.Mesh(new T.CylinderGeometry(.16,.24,.9,20,1,true),brass);c.position.set(s*10,4.9,z);S.add(c);const g=new T.Mesh(new T.CylinderGeometry(.13,.2,.88,20),glow);g.position.copy(c.position);S.add(g);const l=new T.PointLight("#ffc06a",12,9,1.6);l.position.set(s*9.4,5.3,z);S.add(l);sconce.push(l);}
+ // 스크린과 양옆 커튼
+ const blank=()=>{const c=document.createElement("canvas");c.width=c.height=2;const x=c.getContext("2d");x.fillStyle="#15302b";x.fillRect(0,0,2,2);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
+ const U={a:{value:blank()},b:{value:null},k:{value:1},dim:{value:1}};U.b.value=U.a.value;
+ const screen=new T.Mesh(new T.PlaneGeometry(SW,SH),new T.ShaderMaterial({uniforms:U,vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:"uniform sampler2D a,b;uniform float k,dim;varying vec2 v;void main(){float w=smoothstep(0.,1.,clamp(k*1.6-v.x*.6,0.,1.));vec3 c=mix(texture2D(a,v).rgb,texture2D(b,v).rgb,w);vec2 q=v*(1.-v);c*=mix(.72,1.,smoothstep(0.,.05,q.x*q.y*4.));gl_FragColor=vec4(c*dim,1.);\n#include <colorspace_fragment>\n}"}));
+ screen.position.copy(SC);S.add(screen);box(SW+.5,SH+.5,.1,std("#030807",1),0,SC.y,SC.z-.1);box(21,1.1,2,std("#10241f",.7),0,.15,-10.6);
+ for(const s of[-1,1]){const g=new T.PlaneGeometry(3.6,10.4,72,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*9)*.17+Math.sin(p.getX(i)*23)*.04);g.computeVertexNormals();const c=new T.Mesh(g,new T.MeshStandardMaterial({color:"#c94c29",roughness:.95,side:T.DoubleSide}));c.position.set(s*8.25,5.2,-10.4);S.add(c);}
+ {const c=document.createElement("canvas");c.width=256;c.height=96;const x=c.getContext("2d");x.fillStyle="#0b8f57";x.fillRect(0,0,256,96);x.fillStyle="#eafff4";x.font='600 54px "Malgun Gothic",sans-serif';x.textAlign="center";x.fillText("비상구",128,67);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(1,.38),new T.MeshBasicMaterial({map:t}));m.position.set(10.1,3.1,-8.6);m.rotation.y=-Math.PI/2.6;S.add(m);}
+ // 스크린에서 번지는 빛은 그 장면의 왼쪽, 가운데, 오른쪽 색을 따른다
+ const spill=[-4.2,0,4.2].map(x=>{const l=new T.PointLight("#20463e",70,26,1.55);l.position.set(x,4.2,-8.6);S.add(l);l.userData.to=new T.Color("#20463e");return l;});
+ const hemi=new T.HemisphereLight("#bfe0d2","#20100a",.35);S.add(hemi);const house=[-4,4].map(x=>{const l=new T.PointLight("#ffdca8",0,30,1.3);l.position.set(x,9.6,1);S.add(l);return l;});
+ // 영사기 빛줄기와 먼지
+ const from=new T.Vector3(0,8.7,12),W=SW/2,H=SH/2,q=[[-W,-H],[W,-H],[W,H],[-W,H]].map(([x,y])=>new T.Vector3(x,SC.y+y,SC.z+.05)),pos=[],fade=[];
+ for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];pos.push(...from.toArray(),...a.toArray(),...b.toArray());fade.push(1,0,0);}
+ const bg=new T.BufferGeometry();bg.setAttribute("position",new T.Float32BufferAttribute(pos,3));bg.setAttribute("f",new T.Float32BufferAttribute(fade,1));
+ const BU={o:{value:1},c:{value:new T.Color("#cfe6dc")}},beam=new T.Mesh(bg,new T.ShaderMaterial({uniforms:BU,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,vertexShader:"attribute float f;varying float g;void main(){g=f;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform float o;uniform vec3 c;varying float g;void main(){gl_FragColor=vec4(c,(.012+.12*g*g)*o);}"}));beam.frustumCulled=false;S.add(beam);
+ const N=420,dust=new Float32Array(N*3),seed=[];for(let i=0;i<N;i++){const t=.12+Math.random()*.85;seed.push([t,(Math.random()*2-1),(Math.random()*2-1),Math.random()*6.3]);}
+ const dg=new T.BufferGeometry();dg.setAttribute("position",new T.Float32BufferAttribute(dust,3));
+ const DU={o:{value:1},s:{value:1}},motes=new T.Points(dg,new T.ShaderMaterial({uniforms:DU,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:"uniform float s;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(7.,s*26./-m.z);gl_Position=projectionMatrix*m;}",fragmentShader:"uniform float o;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.94,.82,smoothstep(.5,0.,d)*.5*o);}"}));motes.frustumCulled=false;S.add(motes);
+ const drift=t=>{const p=dg.attributes.position;seed.forEach(([d,x,y,k],i)=>{const u=(d+t*.004)%1,a=Math.sin(t*.21+k)*.12;p.setXYZ(i,from.x+(x+a)*W*u,from.y+(SC.y-from.y)*u+(y+Math.cos(t*.17+k)*.1)*H*u,from.z+(SC.z-from.z)*u);});p.needsUpdate=true;};
+
+ let w=0,h=0,lit=0,litTo=0,show=0,showTo=0,mx=0,my=0,seen=true,last=0,raf=0,first=true,token=0,settle=null;const at=new T.Vector3(),look=new T.Vector3(),P=new T.Vector3(),L=new T.Vector3();
+ const tan=()=>Math.tan(cam.fov*Math.PI/360);
+ function goal(){const tall=w/h<1,s=Math.min(1,scrollY/Math.max(1,h));
+  if(showTo){const d=Math.max(SH/2/tan()/.8,SW/2/(tan()*cam.aspect)/.95);P.set(0,SC.y,SC.z+d);L.copy(SC);const o=h*.03;L.y-=0*o;return;}
+  P.set(calm?0:mx*.9,(tall?6.3:5.9)-(calm?0:my*.35)-s*1.4,(tall?9.8:8.6)-(calm?0:s*7));L.set(calm?0:mx*.3,tall?1.5:3.15,-11);}
+ function size(){const r=$("#hall").getBoundingClientRect();if(!r.width)return;w=r.width;h=r.height;R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.75?72:w/h<1.15?58:44;cam.updateProjectionMatrix();DU.s.value=R.getPixelRatio();jump();}
+ function jump(){if(calm||first||show>.98){goal();at.copy(P);look.copy(L);}paint(0);place?.();}
+ function paint(dt){const e=calm||!dt?1:1-Math.exp(-dt*2.6);goal();if(dt){at.lerp(P,e);look.lerp(L,e);}cam.position.copy(at);cam.lookAt(look);
+  lit+=(litTo-lit)*(calm?1:e*1.2>1?1:e*1.2);show+=(showTo-show)*e;if(Math.abs(showTo-show)<.004)show=showTo;U.k.value=Math.min(1,U.k.value+(calm?1:dt/1.1));
+  U.dim.value=1-show;for(const l of spill){l.color.lerp(l.userData.to,calm?1:Math.min(1,dt*3));l.intensity=70*(1-show*.72);}for(const l of sconce)l.intensity=(12+lit*20)*(1-show*.8);for(const l of house)l.intensity=lit*150*(1-show);hemi.intensity=(.35+lit*1)*(1-show*.6);glow.color.set("#ffd796").multiplyScalar(1-show*.6);BU.o.value=DU.o.value=(1-lit*.6)*(1-show);
+  R.render(S,cam);if(settle&&at.distanceTo(P)<.06){const f=settle;settle=null;f();}}
+ function tick(t){raf=0;if(!seen||document.hidden)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!calm)drift(t/1000);paint(dt);raf=requestAnimationFrame(tick);}
+ const wake=()=>{if(!raf&&seen&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick);}};
+ let place=null;
+ new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake();}).observe($("#hall"));document.addEventListener("visibilitychange",wake);
+ new ResizeObserver(size).observe($("#hall"));addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;}});
+ cv.addEventListener("webglcontextlost",()=>{document.body.classList.add("flat");});
+ drift(0);size();at.set(0,8.2,13.5);look.set(0,3.6,-11);first=false;if(calm)jump();
+ function rect(){const v=[[-W,H],[W,-H]].map(([x,y])=>new T.Vector3(x,SC.y+y,SC.z).project(cam)),x0=(v[0].x+1)/2*w,y0=(1-v[0].y)/2*h;return{left:x0,top:y0,width:(v[1].x+1)/2*w-x0,height:(1-v[1].y)/2*h-y0};}
+ return{
+  put(src){const my=++token,i=new Image();i.crossOrigin="anonymous";i.onload=()=>{if(my!==token)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.needsUpdate=true;if(U.a.value!==U.b.value)U.a.value.dispose();U.a.value=U.b.value;U.b.value=t;U.k.value=0;
+    try{const c=document.createElement("canvas");c.width=3;c.height=1;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0,3,1);const d=x.getImageData(0,0,3,1).data;spill.forEach((l,n)=>{const o=n*4,k=new T.Color().setRGB(d[o]/255,d[o+1]/255,d[o+2]/255,T.SRGBColorSpace),s={};k.getHSL(s);k.setHSL(s.h,Math.min(1,s.s*1.5),Math.min(.62,Math.max(.3,s.l*1.5)));l.userData.to=k;});}catch{}wake();};i.src=src;},
+  light(on){litTo=on?1:0;wake();},
+  cinema(on,then){showTo=on?1:0;settle=on?()=>then(rect()):null;place=on?()=>then(rect()):null;wake();},
+ };
+})();
+
+let items=[],cur=-1,run=0,player=null,ytApi=null;const details=new Map();
+const detail=id=>{if(!details.has(id))details.set(id,api("movie?id="+id).catch(e=>{details.delete(id);throw e;}));return details.get(id);};
+function pick(i){if(!items.length)return;i=(i+items.length)%items.length;if(i===cur)return;cur=i;const m=items[i];$("#title").textContent=m.title;$("#title").className=m.title.length>12?"long":"";
+ $("#meta").replaceChildren(day(m.date),m.votes?el("strong","","　★ "+m.score.toFixed(1)):"",m.rank?`　어제 ${m.rank}위, 관객 ${num(m.audience)}명`:"");
+ [...$("#reel").children].forEach((li,k)=>{const b=li.firstChild;if(k===i){b.setAttribute("aria-current","true");const r=$("#reel");r.scrollTo({left:li.offsetLeft-r.offsetLeft-r.clientWidth/2+li.clientWidth/2});}else b.removeAttribute("aria-current");});
+ const src=url("w1280",m.backdrop)||url("w780",m.poster);if(hall)hall.put(src);else $("#hall").style.backgroundImage=`url("${src}")`;detail(m.id).catch(()=>{});}
+function ytLoad(){return ytApi??=new Promise((ok,no)=>{const s=document.createElement("script"),bad=()=>{ytApi=null;s.remove();no();},t=setTimeout(bad,12000);window.onYouTubeIframeAPIReady=()=>{clearTimeout(t);ok();};s.onerror=()=>{clearTimeout(t);bad();};s.src="https://www.youtube.com/iframe_api";document.head.append(s);});}
+function put(r){Object.assign($("#player").style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});}
+const flat=()=>{const w=Math.min(innerWidth*.94,innerHeight*1.35);return{left:(innerWidth-w)/2,top:innerHeight*.12,width:w,height:w*9/16};};
+async function watch(m){
+ leave();const my=++run,box=$("#player");scrollTo({top:0});$("#hall").classList.add("watching");$("#out").hidden=false;$("#leave").focus({preventScroll:true});
+ const find="https://www.youtube.com/results?search_query="+encodeURIComponent(m.title+" 예고편"),yt=(h,t)=>{$("#yt").href=h;$("#yt").firstChild.data=t;};yt(find,"YouTube에서 찾기");
+ const ready=new Promise(ok=>hall?hall.cinema(true,r=>{put(r);ok();}):(put(flat()),ok()));
+ const fail=t=>{try{player?.destroy();}catch{}player=null;box.replaceChildren(el("p","",t));yt(find,"YouTube에서 찾기");};
+ let d;try{[d]=await Promise.all([detail(m.id),ready]);}catch(e){await ready;if(my!==run)return;box.hidden=false;return fail(e.message+".");}
+ if(my!==run)return;box.hidden=false;if(!d.trailers.length)return fail("등록된 예고편이 없어요. 아래 링크에서 찾아보세요.");box.replaceChildren(el("p","","예고편을 불러오는 중이에요."));
+ try{await ytLoad();}catch{if(my===run)fail("YouTube 플레이어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");return;}
+ if(my!==run)return;let n=0;const spot=el("div");box.replaceChildren(spot);yt("https://www.youtube.com/watch?v="+d.trailers[0],"YouTube에서 보기");
+ player=new YT.Player(spot,{width:"100%",height:"100%",videoId:d.trailers[0],playerVars:{autoplay:1,playsinline:1,rel:0,origin:location.origin},events:{onError:e=>{if(my!==run)return;if(++n<d.trailers.length){yt("https://www.youtube.com/watch?v="+d.trailers[n],"YouTube에서 보기");e.target.loadVideoById(d.trailers[n]);}else fail("여기서 재생할 수 있는 예고편이 없어요. 아래 링크에서 찾아보세요.");}}});
+}
+function leave(){if(!$("#hall").classList.contains("watching"))return;run++;try{player?.destroy();}catch{}player=null;$("#player").replaceChildren();$("#player").hidden=$("#out").hidden=true;$("#hall").classList.remove("watching");hall?.cinema(false);$("#watch").focus({preventScroll:true});}
+let dRun=0;
+async function info(m){
+ const my=++dRun,h=el("h2","",m.title);h.id="dT";const body=el("div","",h,el("p","plot","불러오는 중이에요."));$("#leaf").replaceChildren(el("div","leaf",pic("w342",m.poster,m.title+" 포스터"),body));if(!$("#dlg").open)$("#dlg").showModal();$("#dlg").scrollTop=0;
+ let d;try{d=await detail(m.id);}catch(e){if(my===dRun)body.lastChild.replaceWith(el("p","plot",e.message+"."),btn("go",()=>info(m),"다시 불러오기"));return;}
+ if(my!==dRun)return;const f=(k,v)=>v?el("div","",el("dt","",k),el("dd","",v)):null,plot=el("p","plot",d.overview||"아직 등록된 줄거리가 없어요.");if(d.english)plot.lang="en";
+ const who=(p,r)=>{const s=el("span"),u=url("w185",p.photo);if(u)s.style.backgroundImage=`url("${u}")`;else s.append(p.name.slice(0,1));s.setAttribute("aria-hidden","true");return el("li","",s,p.name,r?el("small","",r):null);};
+ body.replaceChildren(h,el("dl","",f("개봉",day(m.date).replace(" 개봉","")),f("평점",m.votes?`★ ${m.score.toFixed(1)}`:"아직 없음"),f("상영 시간",d.runtime?d.runtime+"분":""),f("등급",/^\d+$/.test(d.rating)?d.rating+"세 이상":d.rating==="ALL"?"전체 관람가":d.rating),f("장르",d.genres.join(", ")),f("누적 관객",m.total?num(m.total)+"명":"")),d.english?el("p","","한국어 줄거리가 없어 영어로 보여드려요."):"",plot,btn("go",()=>{$("#dlg").close();pick(items.indexOf(m));watch(m);},"예고편 상영"),
+  el("h3","","감독"),d.directors.length?el("ul","cast",...d.directors.map(p=>who(p))):el("p","","등록된 감독 정보가 없어요."),el("h3","","배우"),d.cast.length?el("ul","cast",...d.cast.map(p=>who(p,p.role))):el("p","","등록된 배우 정보가 없어요."));
+}
+async function start(){
+ const say=$("#say");say.replaceChildren(el("p","","상영관 문을 여는 중이에요."));say.hidden=false;let d;try{d=await api("showing");}catch(e){say.replaceChildren(el("p","",e.message+"."),btn("go",start,"다시 불러오기"));return;}
+ say.hidden=true;items=d.items.filter((m,i)=>m.backdrop||m.poster);$("#now").hidden=false;
+ $("#reel").replaceChildren(...items.map((m,i)=>{const b=btn("",()=>pick(i),pic("w154",m.poster));b.setAttribute("aria-label",m.title+" 스크린에 걸기");return el("li","",b);}));
+ $("#lobby").replaceChildren(...items.map(m=>el("li","",btn("case",()=>info(m),el("span","frame",pic("w342",m.poster)),el("strong","",m.title),el("small","",day(m.date)+(m.votes?`, ★ ${m.score.toFixed(1)}`:"")),m.rank?el("em","",`어제 ${m.rank}위`):null))));
+ $("#count").textContent=`${items.length}편이에요. 어제 관객이 많았던 영화부터 걸었어요.`+(d.note?` 순위는 불러오지 못했어요: ${d.note}.`:"");if(d.note)$("#count").textContent=`${items.length}편이에요. 순위는 불러오지 못했어요: ${d.note}.`;
+ pick(0);
+}
+$("#prev").addEventListener("click",()=>pick(cur-1));$("#next").addEventListener("click",()=>pick(cur+1));$("#watch").addEventListener("click",()=>watch(items[cur]));$("#info").addEventListener("click",()=>info(items[cur]));$("#leave").addEventListener("click",leave);
+$("#lamp").addEventListener("click",e=>{const b=e.currentTarget,on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);hall?.light(on);});if(!hall)$("#lamp").hidden=true;
+addEventListener("keydown",e=>{if($("#dlg").open||!items.length)return;const w=$("#hall").classList.contains("watching");if(e.key==="Escape"&&w)leave();else if(!w&&scrollY<innerHeight*.6&&(e.key==="ArrowRight"||e.key==="ArrowLeft"))pick(cur+(e.key==="ArrowRight"?1:-1));});
+addEventListener("resize",()=>{if(!hall&&$("#hall").classList.contains("watching"))put(flat());});
+$("#shut").addEventListener("click",()=>$("#dlg").close());$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close();});$("#dlg").addEventListener("close",()=>dRun++);
+start();
+</script>
+</body>
+</html>

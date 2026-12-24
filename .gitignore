@@ -1,2 +1,32 @@
 .claude/
 skills-lock.json
+
+# 인증키와 비밀 정보
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+service-account*.json
+
+# 이 컴퓨터에서만 쓰는 설정과 기록
+.agents/
+.vscode/
+*.log
+__pycache__/
+*.pyc
+node_modules/
+Thumbs.db
+.DS_Store
+
+# 권리를 확인하지 못한 자료: 블로그 사진, 블로그 글 목록과 그 글을 담은 화면
+/images/
+/korea_law/blog-posts.json
+/korea_law/*.html
+
+# 개인 관심종목
+/stock-lab/관심종목_*.html

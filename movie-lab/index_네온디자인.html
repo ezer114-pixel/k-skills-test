@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무비랩</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Do+Hyeon&display=swap">
+<style>
+:root{--house:#1b1638;--shade:#120e29;--velvet:#3a2f78;--panel:#272052;--screen:#f1eeff;--lamp:#ffd75e;--pink:#ff5fa8;--blue:#38d6ff;--ink:#120e29;--soft:#b9b0e6;--heart:#ff5fa8;
+ --show:"Do Hyeon","Malgun Gothic",sans-serif;--text:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--velvet) var(--shade)}
+body{margin:0;background:var(--house);color:var(--screen);font:400 16px/1.6 var(--text);word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px clamp(16px,4vw,56px);background:var(--shade)}
+/* 네온관: 밝은 심지에 색 빛이 번진다 */
+.brand,.sheet h1{color:#fff;-webkit-text-stroke:1px var(--pink);text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 44px var(--pink)}
+.brand{flex:none;white-space:nowrap;font:400 34px/1 var(--show);text-decoration:none}
+.find{display:flex;flex:0 1 420px;background:var(--house);border-radius:24px;box-shadow:inset 0 0 0 2px var(--blue),0 0 14px #38d6ff66}
+.find input{flex:1;min-width:0;border:0;background:none;padding:10px 18px;outline-offset:-5px;border-radius:24px}.find input::placeholder{color:var(--soft);opacity:1}
+.find button{padding:0 14px}.find svg{width:22px;height:22px}
+
+/* 밤 골목의 벽돌벽에 네온 액자가 걸려 있다 */
+.theater{position:relative;padding:34px clamp(12px,9vw,150px) 56px;overflow:hidden;
+ background:linear-gradient(#0000 60%,var(--house)),radial-gradient(60% 80% at 50% 45%,#ff5fa84d,#0000),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='84'%3E%3Cpath fill='%231b1638' d='M0 0h104v84H0z'/%3E%3Cpath fill='%232b2456' d='M2 2h100v38H2zM0 44h50v38H0zM54 44h50v38H54z'/%3E%3C/svg%3E")}
+.spill{position:absolute;inset:auto 5% -10% 5%;height:55%;background-size:cover;background-position:center bottom;filter:blur(60px) saturate(1.3);opacity:.55;mask-image:linear-gradient(#000,#0000)}
+.sheet{position:relative;max-width:1240px;margin:auto;aspect-ratio:2.39;background:#0d0609 center/cover;border-radius:26px;box-shadow:0 0 0 7px var(--shade),0 0 0 9px var(--blue),0 0 0 11px #e6fbff,0 0 0 14px var(--blue),0 0 44px 16px #38d6ff88;overflow:hidden}
+.sheet:before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#000c 4%,#0000 42%),linear-gradient(0deg,#000b,#0000 45%)}
+.sheet.on h1{animation:lamp 1.1s steps(1)}
+@keyframes lamp{0%,18%,30%{opacity:.25}10%,24%,48%{opacity:1}42%{opacity:.4}}
+.sheet h1{position:absolute;top:7%;right:4%;margin:0;max-height:86%;writing-mode:vertical-rl;text-orientation:mixed;font:400 clamp(28px,4.6vw,66px)/1.18 var(--show)}
+.sheet h1.long{font-size:clamp(21px,3.1vw,44px)}
+.cue{position:absolute;left:4%;bottom:7%;right:26%;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;text-shadow:0 1px 8px #000}
+.cue p{margin:0;flex:1 0 100%}
+.go{display:inline-flex;align-items:center;gap:8px;background:var(--pink);color:var(--ink);font-weight:600;padding:9px 20px;border-radius:24px;text-shadow:none;box-shadow:0 0 18px #ff5fa899}
+.go.quiet{background:#120e29d9;color:var(--screen);box-shadow:inset 0 0 0 2px var(--blue),0 0 14px #38d6ff66}.go svg{width:20px;height:20px}
+
+.menu{position:sticky;top:0;z-index:5;background:var(--house);border-bottom:1px solid #ffffff24}
+.menu ul{display:flex;gap:clamp(18px,2.6vw,38px);list-style:none;margin:0 auto;padding:0 clamp(16px,4vw,56px);max-width:1440px;overflow-x:auto;scrollbar-width:none}
+.menu a{display:block;padding:14px 0 11px;white-space:nowrap;text-decoration:none;color:var(--soft);border-bottom:3px solid #0000}
+.menu a[aria-current]{color:#fff;font-weight:600;border-color:var(--blue);text-shadow:0 0 12px var(--blue)}
+.menu a:focus-visible{outline-offset:-4px}
+
+main{max-width:1440px;margin:auto;padding:34px clamp(12px,4vw,56px) 70px;min-height:60vh}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;margin-bottom:22px}
+h2{font:400 clamp(26px,3vw,38px)/1.25 var(--show);margin:0}
+.head p{margin:0;flex:1 0 100%;color:var(--soft);max-width:70ch}
+.span{display:flex;gap:16px}.span button{color:var(--soft);padding:4px 0;border-bottom:2px solid #0000}.span button[aria-pressed=true]{color:var(--screen);border-color:var(--lamp)}
+
+/* 인스타형 카드 */
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 22px;list-style:none;margin:0;padding:0}
+.post{display:flex;flex-direction:column;height:100%;background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1.5px #5a4db0}
+.post:hover,.post:focus-within{box-shadow:0 0 0 2px var(--blue),0 0 22px #38d6ff80}
+.who{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:82px}
+.face{flex:none;width:40px;height:40px;border-radius:50%;background:var(--velvet) center 20%/cover;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--pink)}
+.who h3{margin:0;font-size:16px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.who p{margin:2px 0 0;font-size:13px;line-height:1.3;color:var(--soft)}
+.pic{position:relative;display:block;width:100%;aspect-ratio:2/3;background:var(--velvet);color:var(--screen);overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.wide{aspect-ratio:16/9}.pic b{position:absolute;inset:0;display:grid;place-content:center;padding:16px;font:400 24px/1.3 var(--show)}
+.pic:focus-visible,.acts button:focus-visible{outline-color:var(--heart);outline-offset:-4px}
+.pic i{position:absolute;inset:0;margin:auto;width:62px;height:62px;border-radius:50%;background:#000a;display:grid;place-content:center}
+.acts{display:flex;align-items:center;gap:6px;padding:6px 12px 8px}
+.acts button{width:44px;height:44px;margin-left:-9px;display:grid;place-content:center}.acts button+button{margin-left:-6px}
+.like[aria-pressed=true]{color:var(--heart);filter:drop-shadow(0 0 6px var(--heart))}.like[aria-pressed=true] svg{fill:currentColor}
+.score{margin:0 0 0 auto;text-align:right;line-height:1.2}.score strong{font-size:19px}.score small{display:block;font-size:12px;color:var(--soft)}.score strong{color:var(--lamp)}
+.more{display:block;margin:34px auto 0}
+.say{padding:44px 0;max-width:60ch}.say p{margin:0 0 14px;font-size:18px}
+.also{margin-top:56px}
+
+/* 상세 */
+dialog{width:min(1000px,100%);max-width:none;max-height:94dvh;margin:auto;padding:0;border:0;background:var(--shade);color:var(--screen);border-radius:18px;overflow:auto;box-shadow:0 0 0 2px var(--pink),0 0 40px #ff5fa880;overscroll-behavior:contain}
+dialog::backdrop{background:#0b081bd9}
+.shut{position:sticky;top:10px;z-index:3;float:right;margin:10px 10px -54px 0;width:44px;height:44px;border-radius:50%;background:#000b;display:grid;place-content:center}
+.stage{aspect-ratio:16/9;max-height:38dvh;width:100%;background:#000 center 25%/cover;display:grid;place-content:center}
+.stage iframe{width:100%;height:100%;border:0}.stage.play{display:block;max-height:70dvh}
+.info{padding:26px clamp(18px,4vw,44px) 44px}
+.info h2{font-size:clamp(30px,4.4vw,50px)}.info .orig{margin:2px 0 0;color:var(--soft)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 26px;margin:16px 0 20px;padding:0}.facts div{display:flex;gap:8px}.facts dt{color:var(--soft)}.facts dd{margin:0}
+.plot{max-width:68ch;font-size:17px;line-height:1.75;margin:0 0 20px}.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.info h3{font:400 24px/1.3 var(--show);margin:36px 0 14px}
+.row{display:flex;gap:16px;overflow-x:auto;list-style:none;margin:0;padding:4px 4px 12px;scrollbar-color:var(--velvet) #0000}
+.row li{flex:0 0 104px;font-size:14px;line-height:1.35}.row .ph{display:grid;place-content:center;width:104px;height:130px;margin-bottom:8px;background:var(--velvet) center/cover;border-radius:3px;font:400 34px var(--show)}
+.row small{display:block;color:var(--soft);font-size:13px}.row button{text-align:left;width:100%}.row .film{height:156px;font-size:16px;padding:8px}
+footer{padding:26px clamp(16px,4vw,56px) 40px;background:var(--shade);color:var(--soft);font-size:14px}footer p{margin:0 0 4px}
+
+@media(max-width:700px){
+ .top{gap:14px;padding-block:12px}.brand{font-size:28px}
+ .theater{padding:20px 14px 34px}.sheet{aspect-ratio:1.2;border-radius:18px;box-shadow:0 0 0 4px var(--shade),0 0 0 6px var(--blue),0 0 0 7px #e6fbff,0 0 0 9px var(--blue),0 0 28px 8px #38d6ff80}.cue{right:4%}.sheet h1{max-height:66%}
+ .feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.feed.wide{grid-template-columns:minmax(0,1fr)}
+ .who{padding:9px 8px;gap:8px;min-height:76px}.face{width:28px;height:28px}.who h3{font-size:14px}.acts{padding:2px 8px 6px}.acts button{width:40px}.score strong{font-size:17px}
+ dialog{max-height:100dvh;height:100dvh;border-radius:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#popular">무비랩</a>
+ <form class="find" id="find" role="search"><label class="sr" for="q">영화 제목</label><input id="q" type="search" maxlength="100" placeholder="영화 제목으로 찾기" autocomplete="off"><button aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg></button></form>
+</header>
+<section class="theater" id="theater" aria-label="대표 영화" hidden>
+ <div class="spill" id="spill"></div>
+ <div class="sheet" id="sheet"><h1 id="starT"></h1><div class="cue"><p id="starP"></p><button class="go" id="starPlay" type="button">예고편 보기</button><button class="go quiet" id="starInfo" type="button">줄거리 보기</button></div></div>
+</section>
+<nav class="menu" aria-label="영화 목록"><ul id="menu"></ul></nav>
+<main>
+ <div class="head"><h2 id="listT" tabindex="-1"></h2><div class="span" id="span" hidden><button type="button" data-w="day">오늘</button><button type="button" data-w="week">이번 주</button></div><p id="listP" role="status"></p></div>
+ <ul class="feed" id="feed"></ul>
+ <div class="say" id="say" role="alert" hidden></div>
+ <button class="go more" id="more" type="button" hidden>더 보기</button>
+ <section class="also" id="also" hidden><div class="head"><h2 id="alsoT"></h2></div><ul class="feed" id="alsoFeed"></ul></section>
+</main>
+<footer><p>영화 정보와 이미지는 TMDB에서 가져옵니다. 예고편은 YouTube에서 재생됩니다.</p><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></footer>
+<dialog id="film" aria-labelledby="filmT"><button class="shut" id="shut" type="button" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div id="filmBody"></div></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),IMG="https://image.tmdb.org/t/p/";
+const TABS={popular:["인기","지금 인기 있는 영화",""],now:["상영 중","현재 상영작","한국 극장 기준이에요."],upcoming:["개봉 예정","개봉 예정작","한국 극장 기준이에요."],trend:["트렌드","인기 트렌드","TMDB에서 사람들이 많이 찾은 순서예요."],trailers:["예고편","새 예고편","상영작과 개봉 예정작의 예고편이에요."],recommend:["추천","추천 영화",""],liked:["찜","찜한 영화",""]};
+const ICON={heart:"M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z",play:"M7 4.5v15l12-7.5z"};
+function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e;}
+function icon(n){const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),p=document.createElementNS(s.namespaceURI,"path");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");p.setAttribute("d",ICON[n]);s.append(p);return s;}
+function btn(cls,label,...kids){const b=el("button",cls,...kids);b.type="button";if(label)b.setAttribute("aria-label",label);return b;}
+const img=(size,path)=>/^\/[\w.-]+$/.test(path||"")?IMG+size+path:"";
+const bg=(e,url)=>{e.style.backgroundImage=url?`url("${url}")`:"";};
+const day=d=>/^\d{4}-\d\d-\d\d$/.test(d)?`${+d.slice(0,4)}. ${+d.slice(5,7)}. ${+d.slice(8)}. 개봉`:"개봉일 미정";
+const score=m=>m.votes?m.score.toFixed(1):"";
+async function api(path,q={}){let r;try{r=await fetch(`/api/${path}?${new URLSearchParams(q)}`);}catch{throw Error("서버에 연결하지 못했어요. server.py가 켜져 있는지 확인해 주세요");}
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||`오류가 났어요 (HTTP ${r.status})`);return d;}
+
+let liked=[];try{const v=JSON.parse(localStorage.getItem("movie-lab-liked"));if(Array.isArray(v))liked=v.filter(m=>m&&Number.isInteger(m.id)&&typeof m.title==="string"&&typeof m.score==="number");}catch{}
+const isLiked=id=>liked.some(m=>m.id===id);
+function like(m){liked=isLiked(m.id)?liked.filter(x=>x.id!==m.id):[(({id,title,date,score,votes,poster,backdrop,overview})=>({id,title,date,score,votes,poster,backdrop,overview}))(m),...liked];
+ try{localStorage.setItem("movie-lab-liked",JSON.stringify(liked));}catch{}
+ for(const b of document.querySelectorAll(`.like[data-id="${m.id}"]`))paintLike(b,m);if(view==="liked")show();}
+function paintLike(b,m){const on=isLiked(m.id);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",`${m.title} 찜하기`);}
+function likeBtn(m){const b=btn("like","",icon("heart"));b.dataset.id=m.id;paintLike(b,m);b.addEventListener("click",()=>like(m));return b;}
+
+function post(m){
+ const face=el("span","face"),play=!!m.trailer;bg(face,img("w185",m.poster));
+ const pic=btn("pic"+(play?" wide":""),play?`${m.title} 예고편 재생`:`${m.title} 줄거리와 출연진 보기`),src=play?img("w780",m.backdrop)||img("w500",m.poster):img("w500",m.poster);
+ const name=()=>el("b","",m.title);
+ if(src){const i=new Image();i.alt="";i.loading="lazy";i.onerror=()=>i.replaceWith(name());i.src=src;pic.append(i);}else pic.append(name());
+ if(play)pic.append(el("i","",icon("play")));
+ pic.addEventListener("click",()=>openFilm(m,play));
+ const tr=btn("",`${m.title} 예고편 보기`,icon("play"));tr.addEventListener("click",()=>openFilm(m,true));
+ const s=el("p","score");if(score(m))s.append(el("strong","","★ "+score(m)),el("small","",`${m.votes.toLocaleString("ko-KR")}명 평가`));else s.append(el("small","","아직 평점 없음"));
+ return el("li","",el("article","post",el("div","who",face,el("div","",el("h3","",m.title),el("p","",day(m.date)))),pic,el("div","acts",likeBtn(m),tr,s)));
+}
+
+let view="popular",word="",span="week",page=1,turn=0,seen=new Set(),star=null;
+function add(list,box){const fresh=list.filter(m=>!seen.has(m.id));for(const m of fresh)seen.add(m.id);box.append(...fresh.map(post));}
+function tell(msg,label,act){const p=el("p","",msg);$("#say").replaceChildren(p);if(label){const b=btn("go","",label);b.addEventListener("click",act);$("#say").append(b);}$("#say").hidden=false;}
+function setStar(m){star=m;$("#theater").hidden=!m;if(!m)return;const s=$("#sheet"),h=$("#starT");h.replaceChildren(...m.title.split(/\s*:\s+/).flatMap((t,i)=>i?[document.createElement("br"),t]:[t]));h.setAttribute("aria-label",m.title);h.className=m.title.length>11?"long":"";$("#starP").textContent=day(m.date)+(score(m)?`, 평점 ${score(m)}`:"");
+ bg(s,img("w1280",m.backdrop));bg($("#spill"),img("w300",m.backdrop));s.classList.remove("on");void s.offsetWidth;s.classList.add("on");}
+function load(){
+ if(view==="search")return api("search",{q:word,page});
+ if(view==="trend")return api("list",{kind:span,page});
+ if(view==="trailers")return api("trailers");
+ if(view==="liked")return Promise.resolve({items:liked,more:false});
+ if(view==="recommend"){return liked.length?api("recommend",{ids:liked.slice(0,5).map(m=>m.id)}):api("list",{kind:"good",page});}
+ return api("list",{kind:view,page});
+}
+async function show(next=false){
+ const my=++turn;if(!next){page=1;seen=new Set();$("#feed").replaceChildren();$("#also").hidden=true;$("#alsoFeed").replaceChildren();$("#say").hidden=true;$("#listP").textContent="불러오는 중이에요.";}
+ $("#more").hidden=true;$("#say").hidden=true;
+ $("#feed").classList.toggle("wide",view==="trailers");$("#span").hidden=view!=="trend";for(const b of $("#span").children)b.setAttribute("aria-pressed",b.dataset.w===span);
+ for(const a of document.querySelectorAll("#menu a"))a.hash==="#"+view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+ const title=view==="search"?`‘${word}’ 검색 결과`:TABS[view][1];$("#listT").textContent=title;document.title=title+", 무비랩";
+ let d;try{d=await load();}catch(e){if(my!==turn)return;if(!next){$("#listP").textContent="";setStar(null);}tell(e.message+".","다시 불러오기",()=>show(next));return;}
+ if(my!==turn)return;
+ $("#listP").textContent=view==="search"?`${d.total.toLocaleString("ko-KR")}편을 찾았어요.`:view==="recommend"?(liked.length?`최근에 찜한 영화로 골랐어요: ${liked.slice(0,5).map(m=>m.title).join(", ")}`:"최근 5년 동안 평이 좋았던 영화예요. 마음에 드는 영화에 하트를 누르면 취향에 맞춰 골라 드려요."):view==="liked"&&d.items.length?"이 브라우저에만 저장돼요.":TABS[view]?.[2]||"";
+ add(d.items,$("#feed"));$("#more").hidden=!d.more;
+ if(!next)setStar(view==="search"||view==="liked"?null:d.items.find(m=>m.backdrop)||null);
+ if(!next&&!d.items.length)view==="liked"?tell("아직 찜한 영화가 없어요. 카드의 하트를 눌러 모아 보세요.","인기 영화 보기",()=>location.hash="popular"):view==="search"?tell("찾는 영화가 없어요. 제목을 짧게 줄이거나 원래 제목으로 찾아보세요."):tell("지금 보여줄 영화가 없어요.");
+ if(!next&&d.similar?.items.length){const before=$("#alsoFeed");$("#alsoT").textContent=`‘${d.similar.title}’ 다음에 볼 영화`;add(d.similar.items,before);$("#also").hidden=!before.children.length;}
+}
+function route(){const h=location.hash.slice(1);let w="";if(h.startsWith("search=")){try{w=decodeURIComponent(h.slice(7)).trim();}catch{}}
+ view=w?"search":TABS[h]?h:"popular";word=w.slice(0,100);$("#q").value=word;show();if($("#menu").getBoundingClientRect().top<=0||view==="search")scrollTo(0,0);}
+
+let filmTurn=0,opener=null;
+const fact=(k,v)=>v?el("div","",el("dt","",k),el("dd","",v)):null;
+function person(p,role){const f=el("span","ph"),u=img("w185",p.photo);u?bg(f,u):f.append(p.name.slice(0,1));f.setAttribute("aria-hidden","true");return el("li","",f,p.name,role?el("small","",role):null);}
+function link(text,href){const a=el("a","",text,el("span","sr"," (새 창)"));a.href=href;a.target="_blank";a.rel="noopener";return a;}
+async function openFilm(m,play=false){
+ const my=++filmTurn,dlg=$("#film"),body=$("#filmBody");
+ const wait=el("h2","",m.title);wait.id="filmT";body.replaceChildren(el("div","info",wait,el("p","plot","불러오는 중이에요.")));
+ if(!dlg.open){opener=document.activeElement;dlg.showModal();document.body.style.overflow="hidden";}dlg.scrollTop=0;
+ let d;try{d=await api("movie",{id:m.id});}catch(e){if(my!==filmTurn)return;const again=btn("go","","다시 불러오기");again.addEventListener("click",()=>openFilm(m,play));body.firstChild.lastChild.replaceWith(el("p","plot",e.message+"."),again);return;}
+ if(my!==filmTurn)return;
+ const stage=el("div","stage"),note=el("p","");bg(stage,img("w1280",d.backdrop)||img("w780",d.poster));
+ const start=()=>{const f=document.createElement("iframe");f.src=`https://www.youtube.com/embed/${d.trailer.key}?autoplay=1&playsinline=1&rel=0`;f.title=d.title+" 예고편";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";stage.className="stage play";stage.style.backgroundImage="none";stage.replaceChildren(f);dlg.scrollTop=0;};
+ const tools=el("div","tools");
+ if(d.trailer){const b=btn("go","",icon("play"),"예고편 보기");b.addEventListener("click",start);tools.append(b,link("YouTube에서 보기","https://www.youtube.com/watch?v="+d.trailer.key));if(play)start();}
+ else{note.append("등록된 예고편이 없어요. ",link("YouTube에서 찾기","https://www.youtube.com/results?search_query="+encodeURIComponent(d.title+" 예고편")));}
+ const h=btn("go quiet like","",icon("heart"),"찜");h.dataset.id=d.id;paintLike(h,d);h.addEventListener("click",()=>like(d));tools.append(h);
+ const t=el("h2","",d.title);t.id="filmT";
+ const plot=el("p","plot",d.overview||"아직 등록된 줄거리가 없어요.");if(d.english){plot.lang="en";}
+ const info=el("div","info",t,d.original&&d.original!==d.title?el("p","orig",d.original):null,
+  el("dl","facts",fact(d.krDate?"한국 개봉":"개봉",day(d.krDate||d.date).replace(" 개봉","")),fact("평점",score(d)?`★ ${score(d)} (${d.votes.toLocaleString("ko-KR")}명)`:"아직 없음"),fact("상영 시간",d.runtime?`${d.runtime}분`:""),fact("등급",/^\d+$/.test(d.rating)?d.rating+"세 이상":d.rating==="ALL"?"전체 관람가":d.rating),fact("장르",d.genres.join(", "))),
+  d.english?el("p","orig","한국어 줄거리가 없어 영어로 보여드려요."):null,plot,tools,note.childNodes.length?note:null,
+  el("h3","","감독"),d.directors.length?el("ul","row",...d.directors.map(p=>person(p))):el("p","","등록된 감독 정보가 없어요."),
+  el("h3","","배우"),d.cast.length?el("ul","row",...d.cast.map(p=>person(p,p.role))):el("p","","등록된 배우 정보가 없어요."));
+ if(d.similar.length)info.append(el("h3","","이 영화를 좋아한다면"),el("ul","row",...d.similar.map(x=>{const f=el("span","ph film"),u=img("w185",x.poster);u?bg(f,u):f.append(x.title);const b=btn("","",f,x.title);b.addEventListener("click",()=>openFilm(x));return el("li","",b);})));
+ body.replaceChildren(stage,info);
+}
+$("#film").addEventListener("close",()=>{filmTurn++;$("#filmBody").replaceChildren();document.body.style.overflow="";opener?.isConnected&&opener.focus({preventScroll:true});});
+$("#shut").addEventListener("click",()=>$("#film").close());
+$("#film").addEventListener("click",e=>{if(e.target===$("#film"))$("#film").close();});
+$("#find").addEventListener("submit",e=>{e.preventDefault();const w=$("#q").value.trim();if(!w)return $("#q").focus();const h="#search="+encodeURIComponent(w);location.hash===h?show():location.hash=h;});
+$("#span").addEventListener("click",e=>{const w=e.target.dataset.w;if(w&&w!==span){span=w;show();}});
+$("#more").addEventListener("click",()=>{page++;show(true);});
+$("#starPlay").addEventListener("click",()=>openFilm(star,true));$("#starInfo").addEventListener("click",()=>openFilm(star));
+for(const[k,v]of Object.entries(TABS)){const a=el("a","",v[0]);a.href="#"+k;$("#menu").append(el("li","",a));}
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
